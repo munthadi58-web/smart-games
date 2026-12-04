@@ -24,7 +24,7 @@ const shuffle = <T,>(arr:T[]) => [...arr].sort(()=>Math.random()-.5);
 export default function GamePage(){
  const params=useParams<{slug:string}>(); const router=useRouter(); const slug=params.slug;
  const [lang,setLang]=useState<Lang>("en"); const ar=lang==="ar";
- const [score,setScore]=useState(0); const [round,setRound]=useState(0); const [finished,setFinished]=useState(false);
+ const [score,setScore]=useState(0); const [best,setBest]=useState(0); const [round,setRound]=useState(0); const [finished,setFinished]=useState(false);
  const [quizIndex,setQuizIndex]=useState(0); const [quizAnswers,setQuizAnswers]=useState<number[]>([]);
  const [deck,setDeck]=useState<string[]>([]); const [flipped,setFlipped]=useState<number[]>([]); const [matched,setMatched]=useState<number[]>([]);
  const [equation,setEquation]=useState({a:8,b:7,op:"×",answer:56}); const [answer,setAnswer]=useState("");
@@ -32,7 +32,7 @@ export default function GamePage(){
  const [tiles,setTiles]=useState<number[]>([1,2,3,4,5,6,7,8,0]);
  const [reaction,setReaction]=useState<"idle"|"waiting"|"ready"|"done">("idle"); const [reactionMs,setReactionMs]=useState<number|null>(null); const [startedAt,setStartedAt]=useState(0);
  const game=names[slug];
- useEffect(()=>{if(slug==="memory-master")setDeck(shuffle(["◆","●","▲","★","◆","●","▲","★"])); if(slug==="word-master")newWord();},[slug]);
+ useEffect(()=>{if(slug==="memory-master")setDeck(shuffle(["◆","●","▲","★","◆","●","▲","★"])); if(slug==="word-master")newWord();setBest(Number(localStorage.getItem("sg-best-"+slug)||0));},[slug]);\n useEffect(()=>{if(finished){const previous=Number(localStorage.getItem("sg-best-"+slug)||0);const next=Math.max(previous,score);localStorage.setItem("sg-best-"+slug,String(next));setBest(next);}},[finished,score,slug]);
  function newWord(){const w=words[Math.floor(Math.random()*words.length)];setWord(w);setScramble(shuffle(w.split("")).join(""));setAnswer("");}
  function newEquation(){const a=2+Math.floor(Math.random()*12),b=2+Math.floor(Math.random()*12);setEquation({a,b,op:"×",answer:a*b});setAnswer("");}
  function reset(){setScore(0);setRound(0);setFinished(false);setQuizIndex(0);setQuizAnswers([]);setFlipped([]);setMatched([]);setReaction("idle");setReactionMs(null);if(slug==="memory-master")setDeck(shuffle(["◆","●","▲","★","◆","●","▲","★"]));if(slug==="number-challenge")newEquation();if(slug==="word-master")newWord();if(slug==="puzzle-master")setTiles(shuffle([1,2,3,4,5,6,7,8,0]));}
@@ -48,7 +48,7 @@ export default function GamePage(){
  return <main className="game-room" dir={ar?"rtl":"ltr"}>
   <header className="game-room-head"><a href="/" className="game-brand">SG <span>SMART GAMES</span></a><div><button className="game-lang" onClick={()=>setLang(ar?"en":"ar")}>{ar?"EN":"عربي"}</button><button className="game-home" onClick={()=>router.push("/")}>{ar?"الرئيسية":"HOME"}</button></div></header>
   <section className="game-shell"><div className="game-kicker">SMART GAMES ARENA</div><h1>{title}</h1><p className="game-desc">{ar?({ "smart-quiz":"أجب عن خمسة أسئلة واربح النقاط.","memory-master":"اعثر على كل البطاقات المتطابقة.","number-challenge":"حل أكبر عدد من العمليات الحسابية.","word-master":"رتّب الحروف لاكتشاف الكلمة.","puzzle-master":"رتّب المربعات بالضغط على المربع المجاور للفراغ.","speed-challenge":"انتظر اللون الأخضر ثم اضغط بأسرع ما يمكن."}[slug]):game.desc}</p>
-  <div className="game-scorebar"><div><small>{ar?"النقاط":"SCORE"}</small><strong>{score}</strong></div><div><small>{ar?"الجولة":"ROUND"}</small><strong>{round+(slug==="smart-quiz"?quizAnswers.length:0)}</strong></div><div><small>{ar?"أفضل نتيجة":"PERSONAL BEST"}</small><strong>{typeof window!=="undefined"?Number(localStorage.getItem("sg-best-"+slug)||0):0}</strong></div></div>
+  <div className="game-scorebar"><div><small>{ar?"النقاط":"SCORE"}</small><strong>{score}</strong></div><div><small>{ar?"الجولة":"ROUND"}</small><strong>{round+(slug==="smart-quiz"?quizAnswers.length:0)}</strong></div><div><small>{ar?"أفضل نتيجة":"PERSONAL BEST"}</small><strong>{best}</strong></div></div>
   <div className="game-board">
    {finished?<div className="game-finished"><div className="finish-star">✦</div><h2>{ar?"أحسنت!":"WELL PLAYED!"}</h2><p>{ar?"نتيجتك النهائية":"Your final score"}: <b>{score}</b></p><button className="game-primary" onClick={reset}>{ar?"العب مرة أخرى":"PLAY AGAIN"}</button></div>:null}
    {!finished&&slug==="smart-quiz"&&<div className="quiz-view"><div className="game-progress">{ar?"السؤال":"QUESTION"} {quizIndex+1} / {quiz.length}</div><h2>{quiz[quizIndex].q}</h2><div className="quiz-options">{quiz[quizIndex].a.map((a,i)=><button key={a} onClick={()=>chooseQuiz(i)}>{a}</button>)}</div></div>}
