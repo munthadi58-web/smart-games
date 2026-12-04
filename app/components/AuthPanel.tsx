@@ -24,16 +24,16 @@ export default function AuthPanel({ language, initialMode, onClose }: Props) {
       if (mode === "signup") {
         const cleanUsername = username.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
         if (cleanUsername.length < 3) throw new Error(ar ? "اسم اللاعب يجب أن يكون 3 أحرف على الأقل (إنجليزي أو أرقام)." : "Username must be at least 3 characters (letters, numbers or underscore).");
-        const { data, error: signError } = await supabase.auth.signUp({ email: email.trim(), password });
+        const { data, error: signError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { data: { username: cleanUsername, display_name: username.trim(), preferred_language: language } }
+        });
         if (signError) throw signError;
         if (data.user && data.session) {
-          const { error: profileError } = await supabase.from("sg_player_profiles").insert({
-            user_id: data.user.id, username: cleanUsername, display_name: username.trim(), preferred_language: language
-          });
-          if (profileError) throw profileError;
-          setMessage(ar ? "تم إنشاء الحساب بنجاح. يمكنك الآن تسجيل الدخول." : "Account created successfully. You can now log in.");
+          setMessage(ar ? "تم إنشاء الحساب والملف الشخصي بنجاح." : "Account and player profile created successfully.");
         } else {
-          setMessage(ar ? "أرسلنا رابط تأكيد إلى بريدك الإلكتروني. أكّد البريد ثم سجّل الدخول." : "A confirmation link was sent to your email. Confirm it, then log in.");
+          setMessage(ar ? "أرسلنا رابط تأكيد إلى بريدك الإلكتروني. سيتم تجهيز ملفك الشخصي تلقائياً بعد تأكيد البريد." : "A confirmation link was sent. Your player profile will be created automatically after email confirmation.");
         }
         setMode("login");
       } else {
