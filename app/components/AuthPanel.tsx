@@ -3,10 +3,10 @@
 import { FormEvent, useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 
-type Props = { language: "en" | "ar"; onClose: () => void };
-export default function AuthPanel({ language, onClose }: Props) {
+type Props = { language: "en" | "ar"; initialMode: "login" | "signup"; onClose: () => void };
+export default function AuthPanel({ language, initialMode, onClose }: Props) {
   const ar = language === "ar";
-  const [mode, setMode] = useState<"login" | "signup">("signup");
+  const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
