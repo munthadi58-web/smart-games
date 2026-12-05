@@ -274,8 +274,7 @@ export default function WireRunnerPage() {
         .wr-footer{display:flex;justify-content:space-between;margin-top:19px;padding-top:13px;border-top:1px solid #78dfff1c;color:#638ba7;font-size:7px;font-weight:900;letter-spacing:1.7px}.wr-footer b{color:#ffe17b;margin-left:4px}
         @media(max-width:540px){.wr-page{padding:0 12px 32px}.wr-head{height:66px}.wr-brand{font-size:8px;letter-spacing:1px}.wr-brand-mark{width:28px;height:28px}.wr-edition{font-size:6px;letter-spacing:1px}.wr-back{padding:9px 10px;font-size:8px}.wr-shell{margin-top:25px}.wr-stage{height:420px;border-radius:14px}.wr-stats{gap:6px;margin-top:18px}.wr-stat{gap:6px;min-height:58px;padding:7px 4px}.wr-stat-icon{flex-basis:26px;height:26px;font-size:15px}.wr-stat small{font-size:6px;letter-spacing:.8px}.wr-stat strong{font-size:16px}.wr-rules{gap:5px;margin-top:16px}.wr-rules>div{gap:4px;padding:8px 3px}.wr-rules>div>span:first-child{width:27px}.wr-rules .crow-sprite{width:30px}.wr-rules .star-sprite{width:23px}.wr-rules b{font-size:7px}.wr-rules small{font-size:5px;letter-spacing:0}.wr-panel{padding:14px 16px}.wr-panel h2{font-size:21px}.wr-help{font-size:7px}.wr-footer{font-size:6px;letter-spacing:1px}}
         @media(prefers-reduced-motion:reduce){.wr-page *{animation:none!important;transition:none!important}}
-      `}
-        /* CYBERPUNK SKYLINE OVERHAUL */
+
         .wr-stage{background:linear-gradient(180deg,#050b25 0%,#101744 27%,#25245c 53%,#101c3b 78%,#071326 100%);border-color:#42eaff;box-shadow:0 0 0 2px #19dfff22,0 0 35px #00cfff33,0 18px 60px #000b,inset 0 0 90px #3924a944}
         .wr-sky-glow{background:radial-gradient(ellipse at 50% 38%,#ff3cba35,transparent 30%),radial-gradient(ellipse at 12% 45%,#00d9ff28,transparent 32%),radial-gradient(ellipse at 88% 38%,#7d48ff35,transparent 34%),linear-gradient(180deg,#070d2a22,transparent 65%)}
         .wr-sun{top:52px;width:145px;height:145px;opacity:.8;background:radial-gradient(circle,#ffb4df 0%,#f34ebd 34%,#b82c9a55 62%,transparent 73%);filter:drop-shadow(0 0 32px #ff4fca99)}
@@ -302,6 +301,8 @@ export default function WireRunnerPage() {
         .wr-speed-lines{z-index:5}
         .wr-thing,.wr-runner{z-index:7}
         @media(max-width:540px){.wr-stage{height: min(68vh,520px);min-height:390px}.wr-city{height:205px}.wr-mountain-back{height:215px}.wr-mountain-front{height:165px}.wr-holo-tower{width:39px}.wr-sun{width:118px;height:118px;top:58px}}
+      `}
+
 
       </style>
     </main>
