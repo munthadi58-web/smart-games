@@ -274,7 +274,36 @@ export default function WireRunnerPage() {
         .wr-footer{display:flex;justify-content:space-between;margin-top:19px;padding-top:13px;border-top:1px solid #78dfff1c;color:#638ba7;font-size:7px;font-weight:900;letter-spacing:1.7px}.wr-footer b{color:#ffe17b;margin-left:4px}
         @media(max-width:540px){.wr-page{padding:0 12px 32px}.wr-head{height:66px}.wr-brand{font-size:8px;letter-spacing:1px}.wr-brand-mark{width:28px;height:28px}.wr-edition{font-size:6px;letter-spacing:1px}.wr-back{padding:9px 10px;font-size:8px}.wr-shell{margin-top:25px}.wr-stage{height:420px;border-radius:14px}.wr-stats{gap:6px;margin-top:18px}.wr-stat{gap:6px;min-height:58px;padding:7px 4px}.wr-stat-icon{flex-basis:26px;height:26px;font-size:15px}.wr-stat small{font-size:6px;letter-spacing:.8px}.wr-stat strong{font-size:16px}.wr-rules{gap:5px;margin-top:16px}.wr-rules>div{gap:4px;padding:8px 3px}.wr-rules>div>span:first-child{width:27px}.wr-rules .crow-sprite{width:30px}.wr-rules .star-sprite{width:23px}.wr-rules b{font-size:7px}.wr-rules small{font-size:5px;letter-spacing:0}.wr-panel{padding:14px 16px}.wr-panel h2{font-size:21px}.wr-help{font-size:7px}.wr-footer{font-size:6px;letter-spacing:1px}}
         @media(prefers-reduced-motion:reduce){.wr-page *{animation:none!important;transition:none!important}}
-      `}</style>
+      `}
+        /* CYBERPUNK SKYLINE OVERHAUL */
+        .wr-stage{background:linear-gradient(180deg,#050b25 0%,#101744 27%,#25245c 53%,#101c3b 78%,#071326 100%);border-color:#42eaff;box-shadow:0 0 0 2px #19dfff22,0 0 35px #00cfff33,0 18px 60px #000b,inset 0 0 90px #3924a944}
+        .wr-sky-glow{background:radial-gradient(ellipse at 50% 38%,#ff3cba35,transparent 30%),radial-gradient(ellipse at 12% 45%,#00d9ff28,transparent 32%),radial-gradient(ellipse at 88% 38%,#7d48ff35,transparent 34%),linear-gradient(180deg,#070d2a22,transparent 65%)}
+        .wr-sun{top:52px;width:145px;height:145px;opacity:.8;background:radial-gradient(circle,#ffb4df 0%,#f34ebd 34%,#b82c9a55 62%,transparent 73%);filter:drop-shadow(0 0 32px #ff4fca99)}
+        .wr-sun span{inset:20px;background:repeating-linear-gradient(180deg,#ffd2ed 0 8px,#e34ab8 9px 12px);box-shadow:0 0 38px #ff4fca}
+        .wr-cloud{opacity:.12;filter:blur(3px)}
+        .wr-horizon-grid{bottom:60px;height:190px;z-index:2;opacity:.55;background-image:linear-gradient(#34eaff66 1px,transparent 1px),linear-gradient(90deg,#34eaff66 1px,transparent 1px);background-size:28px 22px}
+        .wr-mountain{clip-path:polygon(0 100%,0 48%,5% 48%,5% 33%,11% 33%,11% 57%,17% 57%,17% 20%,24% 20%,24% 52%,30% 52%,30% 8%,37% 8%,37% 55%,43% 55%,43% 28%,50% 28%,50% 48%,57% 48%,57% 12%,64% 12%,64% 53%,71% 53%,71% 24%,78% 24%,78% 50%,85% 50%,85% 15%,92% 15%,92% 49%,100% 49%,100% 100%)}
+        .wr-mountain-back{height:245px;bottom:66px;opacity:.96;background:linear-gradient(90deg,#07162e,#172b59 48%,#101b43);filter:drop-shadow(0 -5px 14px #00dfff33)}
+        .wr-mountain-front{height:185px;bottom:55px;opacity:.94;background:linear-gradient(90deg,#061326,#0b2442 45%,#101b3d);clip-path:polygon(0 100%,0 40%,8% 40%,8% 17%,15% 17%,15% 53%,23% 53%,23% 4%,31% 4%,31% 50%,39% 50%,39% 20%,47% 20%,47% 58%,55% 58%,55% 0,63% 0,63% 54%,72% 54%,72% 14%,80% 14%,80% 50%,88% 50%,88% 9%,96% 9%,96% 45%,100% 45%,100% 100%)}
+        .wr-city{z-index:2;bottom:54px;height:235px;align-items:end;justify-content:space-evenly;opacity:1;gap:3px;pointer-events:none}
+        .wr-city i{width:7%;max-width:none;min-width:15px;position:relative;overflow:hidden;border:1px solid #45dfff66;border-bottom:0;background:linear-gradient(90deg,#071329,#102c55 42%,#08152e);box-shadow:inset 0 0 14px #00cfff22,0 0 12px #00cfff22;animation:building-glow 4s ease-in-out infinite alternate}
+        .wr-city i:nth-child(3n){background:linear-gradient(90deg,#170e38,#32205e 50%,#10152e);border-color:#c45dff77;animation-delay:-1.7s}
+        .wr-city i:nth-child(4n){transform:scaleY(.72);transform-origin:bottom}
+        .wr-city i:nth-child(5n){transform:scaleY(1.18);transform-origin:bottom}
+        .wr-city i:before{content:"";position:absolute;left:15%;right:15%;top:8px;height:3px;background:#4af5ff;box-shadow:0 0 8px #4af5ff,0 18px #4af5ff,0 36px #4af5ff,0 54px #4af5ff,0 72px #4af5ff,0 90px #4af5ff;opacity:.7}
+        .wr-city i:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#a5faff55;box-shadow:0 0 8px #00dfff}
+        .wr-city i b{position:relative;z-index:1;width:3px;height:5px;margin:19px 2px 0;background:#ffe88b;box-shadow:0 0 7px #ffe88b}
+        @keyframes building-glow{0%{filter:brightness(.72)}100%{filter:brightness(1.45)}}
+        .wr-holo-tower{z-index:3;bottom:68px;width:56px;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);background:linear-gradient(90deg,#00dfff0a,#43edff55,#00dfff12);border-color:#72f7ff;box-shadow:0 0 25px #00dfff99,inset 0 0 22px #00dfff55;opacity:.95}
+        .wr-holo-tower i{top:16px;box-shadow:0 0 10px #42f7ff,0 24px #42f7ff,0 48px #42f7ff,0 72px #42f7ff,0 96px #42f7ff}
+        .holo-a{left:4%;height:180px}.holo-b{right:4%;height:205px}.holo-c{right:26%;height:125px;opacity:.75}
+        .wr-ground{z-index:5;height:59px;background:linear-gradient(180deg,#071a35,#020a18);border-top:1px solid #36eaff99;box-shadow:0 -8px 25px #00cfff22;color:#9befff}
+        .wr-wire{z-index:6;box-shadow:0 0 8px #b5f7ff,0 0 22px #20cfff,0 0 48px #00caffaa}
+        .wr-speed-lines{z-index:5}
+        .wr-thing,.wr-runner{z-index:7}
+        @media(max-width:540px){.wr-stage{height: min(68vh,520px);min-height:390px}.wr-city{height:205px}.wr-mountain-back{height:215px}.wr-mountain-front{height:165px}.wr-holo-tower{width:39px}.wr-sun{width:118px;height:118px;top:58px}}
+
+      </style>
     </main>
   );
 }
