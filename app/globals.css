@@ -23,3 +23,41 @@
 .reaction-result span{font-size:9px;letter-spacing:1.5px;color:#8498aa;font-weight:900}
 .rtl .reaction-status{letter-spacing:0}
 @media(max-width:560px){.reaction-view{padding:4px 0}.reaction-view .reaction-instruction{margin:19px auto 12px;font-size:17px}.reaction-button{width:min(100%,310px);height:150px;margin-top:8px}.reaction-result{margin-top:14px}}
+
+
+/* SMART GAMES — colorful 3D arcade treatment */
+.game-board{perspective:1100px;background:radial-gradient(ellipse at 50% 0%,#17364d 0%,#0b1522 48%,#070c14 100%);box-shadow:inset 0 1px 0 #ffffff14,0 22px 55px #0009,0 0 35px #00bfff0b}
+.quiz-view h2{color:#f4f8ff;text-shadow:0 2px 0 #233c57,0 8px 22px #0009}
+.quiz-options button{position:relative;min-height:62px;border:1px solid #3a7190;background:linear-gradient(155deg,#1a4560 0%,#102b40 52%,#091a29 100%);box-shadow:inset 0 1px 0 #ffffff30,inset 0 -5px 0 #06111c,0 7px 0 #06111c,0 12px 18px #0007;transform:translateY(0);transition:transform .12s,box-shadow .12s,filter .12s}
+.quiz-options button:nth-child(2){border-color:#a5a0ff;background:linear-gradient(155deg,#51458d,#28234e 70%,#17152e)}
+.quiz-options button:nth-child(3){border-color:#e5a34b;background:linear-gradient(155deg,#89512a,#492a21 70%,#281a19)}
+.quiz-options button:nth-child(4){border-color:#b0d94c;background:linear-gradient(155deg,#527b27,#29451d 70%,#172b18)}
+.quiz-options button:hover{transform:translateY(-3px);filter:brightness(1.18);box-shadow:inset 0 1px 0 #ffffff44,0 10px 0 #06111c,0 17px 24px #0008}
+.quiz-options button:active{transform:translateY(5px);box-shadow:inset 0 2px 8px #0007,0 2px 0 #06111c}
+.memory-grid{perspective:900px}
+.memory-tile{position:relative;border-width:1px 1px 5px;border-color:#54dfff;background:linear-gradient(145deg,#27a6d1 0%,#12628d 48%,#093451 100%);color:#eaffff;text-shadow:0 2px 0 #075072,0 5px 12px #001b2b;box-shadow:inset 0 2px 0 #ffffff66,inset 0 -7px 0 #06304c,0 7px 0 #041b2c,0 12px 18px #0008;transform:translateY(0) rotateX(3deg);transition:transform .15s,filter .15s}
+.memory-tile:nth-child(4n+2){background:linear-gradient(145deg,#9b7cff,#5942b5 55%,#30256f);border-color:#c3b4ff;box-shadow:inset 0 2px 0 #ffffff66,inset 0 -7px 0 #29205e,0 7px 0 #17133e,0 12px 18px #0008}
+.memory-tile:nth-child(4n+3){background:linear-gradient(145deg,#ffbd57,#c66a25 55%,#74371d);border-color:#ffdb91;box-shadow:inset 0 2px 0 #ffffff66,inset 0 -7px 0 #6d321b,0 7px 0 #401d12,0 12px 18px #0008}
+.memory-tile:nth-child(4n){background:linear-gradient(145deg,#a8e85a,#4e9a2e 55%,#28602a);border-color:#d1ff8c;box-shadow:inset 0 2px 0 #ffffff66,inset 0 -7px 0 #225224,0 7px 0 #153719,0 12px 18px #0008}
+.memory-tile:active{transform:translateY(5px) rotateX(0);box-shadow:inset 0 3px 9px #0005,0 2px 0 #041b2c}
+.memory-tile.revealed{background:linear-gradient(145deg,#fff1a8,#f2b83d 55%,#b76c19);border-color:#fff0a8;color:#41230b;text-shadow:0 1px 0 #fff8;box-shadow:inset 0 2px 0 #fff9,inset 0 -6px 0 #a85e13,0 6px 0 #693a12,0 12px 18px #0008}
+.math-question{display:inline-block;padding:24px 32px;border-radius:18px;background:linear-gradient(145deg,#163e58,#0b1c31 70%);border:1px solid #3a9bc4;box-shadow:inset 0 2px 0 #ffffff24,inset 0 -8px 0 #071421,0 9px 0 #06101a,0 18px 28px #0008;text-shadow:0 3px 0 #071421,0 8px 18px #0008}
+.challenge-view input{border:1px solid #5a9fbe;background:linear-gradient(145deg,#102a3e,#071522);box-shadow:inset 0 4px 12px #0008,0 4px 0 #030a11;color:#fff}
+.game-primary{border:1px solid #d2ff6b;background:linear-gradient(180deg,#d1ff48 0%,#9fe900 55%,#6fb900 100%);box-shadow:inset 0 2px 0 #ffffffaa,0 5px 0 #477b00,0 9px 17px #0008;color:#142000;text-shadow:0 1px 0 #ffffff66;transition:transform .12s,filter .12s,box-shadow .12s}
+.game-primary:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:inset 0 2px 0 #ffffffaa,0 7px 0 #477b00,0 13px 20px #0009}
+.game-primary:active{transform:translateY(4px);box-shadow:inset 0 2px 5px #0003,0 1px 0 #477b00}
+.word-tiles span{background:linear-gradient(145deg,#ff8fba,#c83e85 60%,#79245f);border:1px solid #ffb7d3;border-bottom-width:5px;color:white;text-shadow:0 2px 0 #79245f,0 5px 12px #40102c;box-shadow:inset 0 2px 0 #ffffff77,0 5px 0 #5d1c48,0 10px 16px #0008;transform:translateY(-2px)}
+.word-tiles span:nth-child(3n+2){background:linear-gradient(145deg,#61e5df,#168eaa 60%,#07546f);border-color:#a4fff7;box-shadow:inset 0 2px 0 #ffffff77,0 5px 0 #06495d,0 10px 16px #0008}
+.word-tiles span:nth-child(3n){background:linear-gradient(145deg,#b3a0ff,#7054ce 60%,#3c2b85);border-color:#d6ccff;box-shadow:inset 0 2px 0 #ffffff77,0 5px 0 #30216f,0 10px 16px #0008}
+.puzzle-grid{gap:10px;perspective:850px}
+.puzzle-grid button{position:relative;background:linear-gradient(145deg,#42d8ff 0%,#1288c6 48%,#07517f 100%);border:1px solid #8beaff;border-bottom-width:6px;border-radius:12px;color:#fff;text-shadow:0 2px 0 #07517f,0 6px 12px #00304d;box-shadow:inset 0 2px 0 #ffffff77,inset 0 -7px 0 #06436b,0 6px 0 #042b49,0 12px 18px #0008;transform:translateY(0) rotateX(3deg);transition:transform .12s,filter .12s}
+.puzzle-grid button:nth-child(3n+2){background:linear-gradient(145deg,#bd8cff,#7951d5 55%,#432b8c);border-color:#e0caff;box-shadow:inset 0 2px 0 #ffffff77,inset 0 -7px 0 #3e267f,0 6px 0 #281b59,0 12px 18px #0008}
+.puzzle-grid button:nth-child(3n){background:linear-gradient(145deg,#ffc36a,#db762f 55%,#94401d);border-color:#ffe0a5;box-shadow:inset 0 2px 0 #ffffff77,inset 0 -7px 0 #823718,0 6px 0 #51230f,0 12px 18px #0008}
+.puzzle-grid button:active{transform:translateY(5px) rotateX(0);box-shadow:inset 0 3px 8px #0005,0 1px 0 #042b49}
+.puzzle-grid button.empty{background:linear-gradient(145deg,#101b28,#050a10);border:1px dashed #40566a;box-shadow:inset 0 5px 14px #000b;transform:none}
+.reaction-button{background:linear-gradient(145deg,#2388b8,#10344f 60%,#081a2a);border:1px solid #6ddcff;border-bottom-width:7px;box-shadow:inset 0 2px 0 #ffffff55,inset 0 -8px 0 #061522,0 7px 0 #04101b,0 15px 25px #0009;text-shadow:0 2px 0 #062c44;transition:transform .12s,filter .12s,box-shadow .12s}
+.reaction-button.go{background:linear-gradient(145deg,#d8ff69,#9dff00 60%,#5ea900);border-color:#e8ff9b;border-bottom-color:#4b8300;box-shadow:inset 0 2px 0 #ffffffaa,inset 0 -8px 0 #65a900,0 7px 0 #355f00,0 0 45px #a5ff0066;color:#102000;text-shadow:0 1px 0 #ffffff66}
+.reaction-button:active{transform:translateY(5px);box-shadow:inset 0 3px 8px #0004,0 2px 0 #04101b}
+.game-finished{padding:20px}
+.finish-star{display:inline-grid;place-items:center;width:88px;height:88px;border-radius:25px;background:linear-gradient(145deg,#fff07a,#ffae23 60%,#c65b13);color:#fff;text-shadow:0 3px 0 #9a4310,0 8px 18px #7a330b;box-shadow:inset 0 2px 0 #fff9,0 8px 0 #71330e,0 16px 24px #0008;transform:rotate(-7deg)}
+@media(max-width:560px){.game-board{box-shadow:inset 0 1px 0 #ffffff14,0 14px 35px #0009}.puzzle-grid{gap:8px}.puzzle-grid button{height:clamp(66px,20vw,76px)}.memory-tile{font-size:29px}.math-question{font-size:38px;padding:18px 22px}}
