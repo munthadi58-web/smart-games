@@ -34,7 +34,8 @@ export default function GamePage(){
  const [reaction,setReaction]=useState<"idle"|"waiting"|"ready"|"done">("idle"); const [reactionMs,setReactionMs]=useState<number|null>(null); const [startedAt,setStartedAt]=useState(0); const reactionTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const game=names[slug];
  useEffect(()=>{if(slug==="memory-master")setDeck(shuffle(["◆","●","▲","★","◆","●","▲","★"])); if(slug==="word-master")newWord();if(slug==="puzzle-master")setTiles(makeSolvablePuzzle());setBest(Number(localStorage.getItem("sg-best-"+slug)||0));},[slug]);
- useEffect(()=>()=>{if(reactionTimer.current)clearTimeout(reactionTimer.current);},[]);\n useEffect(()=>{if(finished){const previous=Number(localStorage.getItem("sg-best-"+slug)||0);const next=Math.max(previous,score);localStorage.setItem("sg-best-"+slug,String(next));setBest(next);}},[finished,score,slug]);
+ useEffect(()=>()=>{if(reactionTimer.current)clearTimeout(reactionTimer.current);},[]);
+ useEffect(()=>{if(finished){const previous=Number(localStorage.getItem("sg-best-"+slug)||0);const next=Math.max(previous,score);localStorage.setItem("sg-best-"+slug,String(next));setBest(next);}},[finished,score,slug]);
  function newWord(){const w=words[Math.floor(Math.random()*words.length)];setWord(w);setScramble(shuffle(w.split("")).join(""));setAnswer("");}
  function newEquation(){const a=2+Math.floor(Math.random()*12),b=2+Math.floor(Math.random()*12);setEquation({a,b,op:"×",answer:a*b});setAnswer("");}
  function reset(){setScore(0);setRound(0);setFinished(false);setQuizIndex(0);setQuizAnswers([]);setFlipped([]);setMatched([]);setReaction("idle");setReactionMs(null);if(slug==="memory-master")setDeck(shuffle(["◆","●","▲","★","◆","●","▲","★"]));if(slug==="number-challenge")newEquation();if(slug==="word-master")newWord();if(slug==="puzzle-master")setTiles(makeSolvablePuzzle());}
