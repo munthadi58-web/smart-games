@@ -31,7 +31,7 @@ export default function GamePage(){
  const [equation,setEquation]=useState({a:8,b:7,op:"×",answer:56}); const [answer,setAnswer]=useState("");
  const [word,setWord]=useState("PLANET"); const [scramble,setScramble]=useState("TNLEPA");
  const [tiles,setTiles]=useState<number[]>([1,2,3,4,5,6,7,8,0]);
- const [reaction,setReaction]=useState<"idle"|"waiting"|"ready"|"done">("idle"); const [reactionMs,setReactionMs]=useState<number|null>(null); const [startedAt,setStartedAt]=useState(0); const reactionTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const [reaction,setReaction]=useState<"idle"|"waiting"|"ready"|"done">("idle"); const [reactionMs,setReactionMs]=useState<number|null>(null); const [startedAt,setStartedAt]=useState(0); const reactionTimer=useRef<ReturnType<typeof window.setTimeout>|null>(null);
  const game=names[slug];
  useEffect(()=>{if(slug==="memory-master")setDeck(shuffle(["◆","●","▲","★","◆","●","▲","★"])); if(slug==="word-master")newWord("en");if(slug==="puzzle-master")setTiles(makeSolvablePuzzle());setBest(Number(localStorage.getItem("sg-best-"+slug)||0));},[slug]);
  useEffect(()=>()=>{if(reactionTimer.current)clearTimeout(reactionTimer.current);},[]);
@@ -49,7 +49,7 @@ export default function GamePage(){
  const title=game?.[ar?"ar":"en"]||"GAME";
  if(!game)return <main className="game-room"><p>Game not found.</p><button onClick={()=>router.push("/")}>HOME</button></main>;
  return <main className="game-room" dir={ar?"rtl":"ltr"}>
-  <header className="game-room-head"><a href="/" className="game-brand">SG <span>SMART GAMES</span></a><div><button className="game-lang" onClick={()=>setLang(ar?"en":"ar")}>{ar?"EN":"عربي"}</button><button className="game-home" onClick={()=>router.push("/")}>{ar?"الرئيسية":"HOME"}</button></div></header>
+  <header className="game-room-head"><a href="/" className="game-brand">SG <span>SMART GAMES</span></a><div><button className="game-lang" onClick={()=>{const next=ar?"en":"ar";setLang(next);if(slug==="word-master")newWord(next);}}>{ar?"EN":"عربي"}</button><button className="game-home" onClick={()=>router.push("/")}>{ar?"الرئيسية":"HOME"}</button></div></header>
   <section className="game-shell"><div className="game-kicker">{ar?"ساحة الألعاب الذكية":"SMART GAMES ARENA"}</div><h1>{title}</h1><p className="game-desc">{ar?({ "smart-quiz":"أجب عن خمسة أسئلة واربح النقاط.","memory-master":"اعثر على كل البطاقات المتطابقة.","number-challenge":"حل أكبر عدد من العمليات الحسابية.","word-master":"رتّب الحروف لاكتشاف الكلمة.","puzzle-master":"رتّب المربعات بالضغط على المربع المجاور للفراغ.","speed-challenge":"انتظر اللون الأخضر ثم اضغط بأسرع ما يمكن."}[slug]):game.desc}</p>
   <div className="game-scorebar"><div><small>{ar?"النقاط":"SCORE"}</small><strong>{score}</strong></div><div><small>{ar?"الجولة":"ROUND"}</small><strong>{round+(slug==="smart-quiz"?quizAnswers.length:0)}</strong></div><div><small>{ar?"أفضل نتيجة":"PERSONAL BEST"}</small><strong>{best}</strong></div></div>
   <div className="game-board">
