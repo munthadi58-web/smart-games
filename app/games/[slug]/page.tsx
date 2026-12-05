@@ -28,7 +28,9 @@ export default function GamePage(){
  const [reaction,setReaction]=useState<"idle"|"waiting"|"ready"|"done">("idle"); const [reactionMs,setReactionMs]=useState<number|null>(null); const [startedAt,setStartedAt]=useState(0); const reactionTimer=useRef<number|null>(null);
  const game=names[slug];
  useEffect(()=>{if(slug==="memory-master")setDeck(shuffle(["◆","●","▲","★","◆","●","▲","★"])); if(slug==="word-master")newWord("en");if(slug==="puzzle-master")setTiles(makeSolvablePuzzle());setBest(Number(localStorage.getItem("sg-best-"+slug)||0));},[slug]);
- useEffect(()=>()=>{if(reactionTimer.current)clearTimeout(reactionTimer.current);if(quizTimer.current)clearTimeout(quizTimer.current);},[]);\n useEffect(()=>{if(slug!=="smart-quiz"||finished||quizFeedback)return;const tick=window.setInterval(()=>setQuizTime(t=>{if(t<=1){window.clearInterval(tick);return 0;}return t-1;}),1000);return()=>window.clearInterval(tick);},[slug,finished,quizFeedback,quizIndex]);\n useEffect(()=>{if(slug==="smart-quiz"&&!finished&&!quizFeedback&&quizTime===0)chooseQuiz(-1);},[slug,finished,quizFeedback,quizTime]);
+ useEffect(()=>()=>{if(reactionTimer.current)clearTimeout(reactionTimer.current);if(quizTimer.current)clearTimeout(quizTimer.current);},[]);
+ useEffect(()=>{if(slug!=="smart-quiz"||finished||quizFeedback)return;const tick=window.setInterval(()=>setQuizTime(t=>{if(t<=1){window.clearInterval(tick);return 0;}return t-1;}),1000);return()=>window.clearInterval(tick);},[slug,finished,quizFeedback,quizIndex]);
+ useEffect(()=>{if(slug==="smart-quiz"&&!finished&&!quizFeedback&&quizTime===0)chooseQuiz(-1);},[slug,finished,quizFeedback,quizTime]);
  useEffect(()=>{if(score>best){localStorage.setItem("sg-best-"+slug,String(score));setBest(score);}},[score,best,slug]);
  function newWord(language:Lang){const w=words[language][Math.floor(Math.random()*words[language].length)];setWord(w);setScramble(shuffle(Array.from(w)).join(""));setAnswer("");}
  function newEquation(){const a=2+Math.floor(Math.random()*12),b=2+Math.floor(Math.random()*12);setEquation({a,b,op:"×",answer:a*b});setAnswer("");}
