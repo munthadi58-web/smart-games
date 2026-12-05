@@ -193,7 +193,7 @@ export default function WireRunnerPage() {
           {[0, 1, 2].map(l => <div key={l} className={"wr-wire wire-" + l}><i /><b /></div>)}
           <div className="wr-wire-cross wr-cross-a" /><div className="wr-wire-cross wr-cross-b" />
           <div className="wr-speed-lines"><i /><i /><i /><i /><i /><i /><i /><i /></div>
-          {things.map(x => <div key={x.id} className={"wr-thing " + (x.kind !== "star" ? "wr-crow" : "wr-star")} style={{ left: (16.5 + x.lane * 33.5) + "%", top: x.y + "%" }}>{x.kind !== "star" ? <NeonBirdSprite kind="raven" /> : <StarSprite />}</div>)}
+          {things.map(x => <div key={x.id} className={"wr-thing " + (x.kind !== "star" ? "wr-crow" : "wr-star")} style={{ left: (16.5 + x.lane * 33.5) + "%", top: x.y + "%" }}>{x.kind !== "star" ? <NeonBirdSprite kind={x.kind as "raven" | "hawk" | "drone"} /> : <StarSprite />}</div>)}
           <div className={"wr-runner" + (running ? " is-running" : "")} style={{ left: (16.5 + lane * 33.5) + "%", top: "86%" }}><div className="wr-runner-aura" /><VoltBug /></div>
           {!running && <div className="wr-overlay"><div className="wr-panel">
             <div className="wr-panel-top"><span>{over ? "RUN COMPLETE" : "WELCOME TO THE SKYWAY"}</span><b>✦</b></div>
@@ -209,7 +209,7 @@ export default function WireRunnerPage() {
 
         <div className="wr-controls"><button aria-label="Move left" onClick={() => move(-1)}>‹</button><div><strong>SWITCH WIRES</strong><small>CHOOSE YOUR PATH</small></div><button aria-label="Move right" onClick={() => move(1)}>›</button></div>
         <div className="wr-help">KEYBOARD <b>← →</b> <span>•</span> WASD <b>A / D</b> <span>•</span> MOBILE <b>SWIPE</b></div>
-        <div className="wr-rules"><div><span className="rule-crow"><CrowSprite /></span><span><b>DODGE</b><small>NEON SKY BIRDS</small></span></div><div><span className="rule-star"><StarSprite /></span><span><b>COLLECT</b><small>ENERGY STARS +5</small></span></div><div><span className="rule-bolt">ϟ</span><span><b>SURVIVE</b><small>BEAT YOUR BEST</small></span></div></div>
+        <div className="wr-rules"><div><span className="rule-crow"><NeonBirdSprite kind="raven" /></span><span><b>DODGE</b><small>NEON SKY BIRDS</small></span></div><div><span className="rule-star"><StarSprite /></span><span><b>COLLECT</b><small>ENERGY STARS +5</small></span></div><div><span className="rule-bolt">ϟ</span><span><b>SURVIVE</b><small>BEAT YOUR BEST</small></span></div></div>
         <div className="wr-footer"><span>SMART GAMES ORIGINAL</span><span>BUILT FOR THE BRAVE <b>✦</b></span></div>
       </section>
       <style jsx>{`
