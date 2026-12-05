@@ -1,27 +1,218 @@
 "use client";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-type Thing={id:number;lane:number;y:number;kind:"crow"|"star"};
-export default function WireRunnerPage(){
- const router=useRouter(),[running,setRunning]=useState(false),[over,setOver]=useState(false),[lane,setLane]=useState(1),[things,setThings]=useState<Thing[]>([]),[score,setScore]=useState(0),[best,setBest]=useState(0),[speed,setSpeed]=useState(1);
- const laneRef=useRef(1),scoreRef=useRef(0),nextId=useRef(1),touchX=useRef<number|null>(null);
- const endGame=useCallback(()=>{setRunning(false);setOver(true);setBest(old=>{const n=Math.max(old,scoreRef.current);try{localStorage.setItem("sg-best-wire-runner",String(n));}catch{}return n;});},[]);
- const move=(d:number)=>{if(!running)return;const n=Math.max(0,Math.min(2,laneRef.current+d));laneRef.current=n;setLane(n);};
- const start=()=>{laneRef.current=1;scoreRef.current=0;nextId.current=1;setLane(1);setThings([]);setScore(0);setSpeed(1);setOver(false);setRunning(true);};
- useEffect(()=>{try{setBest(Number(localStorage.getItem("sg-best-wire-runner")||0));}catch{}},[]);
- useEffect(()=>{if(!running)return;const key=(e:KeyboardEvent)=>{if(["ArrowLeft","a","A"].includes(e.key)){e.preventDefault();move(-1);}if(["ArrowRight","d","D"].includes(e.key)){e.preventDefault();move(1);}};window.addEventListener("keydown",key);
- const timer=window.setInterval(()=>{setThings(old=>{let next=old.map(x=>({...x,y:x.y+7*speed})).filter(x=>x.y<112);if(next.some(x=>x.kind==="crow"&&x.lane===laneRef.current&&x.y>76&&x.y<98)){window.setTimeout(endGame,0);}const before=next.length;next=next.filter(x=>!(x.kind==="star"&&x.lane===laneRef.current&&x.y>76&&x.y<98));if(next.length<before){scoreRef.current+=5;setScore(scoreRef.current);}if(Math.random()<.36+Math.min(scoreRef.current/1200,.16)){next.push({id:nextId.current++,lane:Math.floor(Math.random()*3),y:-12,kind:Math.random()<.72?"crow":"star"});}return next;});scoreRef.current+=1;setScore(scoreRef.current);setSpeed(1+Math.floor(scoreRef.current/120)*.12);},440);
- return()=>{window.removeEventListener("keydown",key);window.clearInterval(timer);};},[running,speed,endGame]);
- return <main className="wr-page"><header className="wr-head"><button onClick={()=>router.push("/")}>← SMART GAMES</button><span>ARCADE ORIGINAL ⚡</span></header><section className="wr-shell"><div className="wr-kicker">EXCLUSIVE SMART GAMES ORIGINAL</div><h1>WIRE <b>RUNNER</b></h1><p className="wr-sub">Stay on the wires. Dodge the crows. Grab the stars.</p>
- <div className="wr-stats"><div><small>SCORE</small><strong>{score}</strong></div><div><small>BEST</small><strong>{best}</strong></div><div><small>SPEED</small><strong>{speed.toFixed(1)}x</strong></div></div>
- <div className="wr-stage" onTouchStart={e=>{touchX.current=e.touches[0].clientX;}} onTouchEnd={e=>{if(touchX.current!==null){const dx=e.changedTouches[0].clientX-touchX.current;if(Math.abs(dx)>25)move(dx>0?1:-1);touchX.current=null;}}}>
- <div className="wr-sky"><span>☁</span><span>☁</span><i>✦</i></div>{[0,1,2].map(l=><div key={l} className={"wr-wire wire-"+l}/>)}
- {things.map(x=><div key={x.id} className={"wr-thing "+(x.kind==="crow"?"wr-crow":"wr-star")} style={{left:(16.5+x.lane*33.5)+"%",top:x.y+"%"}}>{x.kind==="crow"?"🐦‍⬛":"⭐"}</div>)}
- <div className="wr-runner" style={{left:(16.5+lane*33.5)+"%"}}>🐤</div>
- {!running&&<div className="wr-overlay"><div className="wr-panel"><div className="wr-mascot">{over?"💫":"🐤"}</div><h2>{over?"WIPEOUT!":"READY TO RUN?"}</h2><p>{over?"You scored "+score+" points. Can you beat your best?":"Switch between three electric wires. Avoid the crows and collect stars."}</p><button onClick={start}>{over?"RUN AGAIN":"START RUN"}</button></div></div>}
- {running&&<div className="wr-live-label">RUNNING <i/></div>}</div>
- <div className="wr-controls"><button onClick={()=>move(-1)}>←</button><span>SWITCH WIRES</span><button onClick={()=>move(1)}>→</button></div><div className="wr-help">Use ← → keys, A / D, or swipe left and right on your phone.</div><div className="wr-rules"><span>🐦‍⬛ AVOID CROWS</span><span>⭐ COLLECT STARS (+5)</span><span>⚡ SURVIVE TO SCORE</span></div></section>
- <style jsx>{`
- .wr-page{min-height:100vh;color:#f4f8ff;background:radial-gradient(ellipse at 50% 0%,#11334a 0%,#07101a 48%,#03070d 100%);padding:0 18px 55px;font-family:Inter,Arial,sans-serif}.wr-head{height:70px;width:min(900px,100%);margin:auto;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff18}.wr-head button{background:transparent;border:1px solid #294356;color:#d9edf8;border-radius:6px;padding:10px 13px;font-size:10px;font-weight:900}.wr-head span{font-size:9px;letter-spacing:2px;color:#9bb4c6;font-weight:900}.wr-shell{width:min(650px,100%);margin:38px auto 0;text-align:center}.wr-kicker{font-size:9px;letter-spacing:3px;color:#a5ff00;font-weight:900}h1{font-size:clamp(42px,8vw,68px);line-height:1;margin:13px 0;letter-spacing:-3px;font-weight:1000}h1 b{color:#09bfff;text-shadow:0 0 28px #09bfff55}.wr-sub{font-size:12px;color:#9eb1c2}.wr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:23px 0 13px}.wr-stats div{padding:11px;background:#0b1926;border:1px solid #1b3b50;border-radius:8px}.wr-stats small{display:block;font-size:8px;letter-spacing:2px;color:#8aa3b8;font-weight:900}.wr-stats strong{display:block;font-size:23px;color:#a5ff00;margin-top:3px}.wr-stage{height:390px;position:relative;overflow:hidden;border:1px solid #2b637a;border-radius:15px;background:linear-gradient(180deg,#0b2940,#10435a 47%,#0a2636);box-shadow:inset 0 0 60px #00bfff19,0 18px 55px #0009;touch-action:pan-y}.wr-sky{position:absolute;inset:0;color:#b5eaff33}.wr-sky span{position:absolute;font-size:55px}.wr-sky span:first-child{left:12%;top:12%}.wr-sky span:nth-child(2){right:13%;top:27%}.wr-sky i{position:absolute;right:15%;top:9%;color:#d5ff8c}.wr-wire{position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#b6e8ff,#6e9eaf 45%,#d4f5ff 50%,#6e9eaf 55%,#b6e8ff);box-shadow:0 0 8px #83dfff99}.wire-0{left:16.5%}.wire-1{left:50%}.wire-2{left:83.5%}.wr-thing,.wr-runner{position:absolute;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 4px 5px #0015);transition:left .12s}.wr-runner{top:87%;font-size:39px;animation:wr-bob .35s infinite alternate;filter:drop-shadow(0 0 10px #a5ff00aa)}.wr-thing{font-size:30px}.wr-star{filter:drop-shadow(0 0 8px #ffe76a)}@keyframes wr-bob{to{transform:translate(-50%,-58%) rotate(-8deg)}}.wr-overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#03101ac9;backdrop-filter:blur(3px);padding:20px}.wr-panel{max-width:360px;padding:25px 22px;border:1px solid #2d718c;border-radius:14px;background:linear-gradient(145deg,#102c40,#081521);box-shadow:0 15px 50px #0008}.wr-mascot{font-size:55px}.wr-panel h2{font-size:21px;margin:8px 0;color:#a5ff00}.wr-panel p{font-size:11px;line-height:1.7;color:#b4c6d5}.wr-panel button{margin-top:9px;background:linear-gradient(180deg,#d4ff67,#91e600);border:0;border-radius:7px;padding:14px 26px;color:#142000;font-size:11px;font-weight:1000;box-shadow:0 5px 0 #4f8500}.wr-live-label{position:absolute;top:12px;left:12px;z-index:4;padding:7px 10px;border-radius:99px;background:#06131dcc;color:#a5ff00;font-size:8px;font-weight:900;letter-spacing:2px}.wr-live-label i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a5ff00;margin-left:6px}.wr-controls{display:flex;align-items:center;justify-content:center;gap:24px;margin:15px auto 8px}.wr-controls button{width:64px;height:48px;border-radius:9px;border:1px solid #58a9c8;background:linear-gradient(145deg,#1a5572,#0b263b);color:#fff;font-size:25px;box-shadow:0 5px 0 #061522}.wr-controls span{font-size:9px;letter-spacing:2px;color:#91aabc;font-weight:900}.wr-help{font-size:9px;color:#71899c}.wr-rules{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:20px;color:#a9bfce;font-size:8px;letter-spacing:1px;font-weight:900}@media(max-width:520px){.wr-shell{margin-top:28px}.wr-stage{height:350px}.wr-controls{gap:17px}.wr-rules{gap:10px}.wr-rules span{font-size:7px}h1{letter-spacing:-2px}}
- `}</style></main>;
+
+type Thing = { id: number; lane: number; y: number; kind: "crow" | "star" };
+
+function VoltBug({ damaged = false }: { damaged?: boolean }) {
+  return (
+    <svg className="volt-bug" viewBox="0 0 112 112" role="img" aria-label="Volt the electric runner">
+      <defs>
+        <linearGradient id="voltShell" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff36a"/><stop offset=".42" stopColor="#ffb52e"/><stop offset="1" stopColor="#f06a20"/></linearGradient>
+        <linearGradient id="voltWing" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d9ffff" stopOpacity=".95"/><stop offset="1" stopColor="#35d9ff" stopOpacity=".12"/></linearGradient>
+        <filter id="voltGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <ellipse cx="56" cy="99" rx="28" ry="7" fill="#00121d" opacity=".35"/>
+      <path d="M42 42C15 8 3 30 23 57c7 10 17 11 25 7M70 42C97 8 109 30 89 57c-7 10-17 11-25 7" fill="url(#voltWing)" stroke="#a8f8ff" strokeWidth="3" opacity=".9">
+        <animate attributeName="d" dur=".22s" repeatCount="indefinite" values="M42 42C15 8 3 30 23 57c7 10 17 11 25 7M70 42C97 8 109 30 89 57c-7 10-17 11-25 7;M42 42C18 27 14 48 25 59c7 7 16 9 23 5M70 42C94 27 98 48 87 59c-7 7-16 9-23 5;M42 42C15 8 3 30 23 57c7 10 17 11 25 7M70 42C97 8 109 30 89 57c-7 10-17 11-25 7"/>
+      </path>
+      <path d="M37 73 25 91l18-5 8 13 6-17M75 73l12 18-18-5-8 13-6-17" fill="none" stroke="#f58a24" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/>
+      <ellipse cx="56" cy="59" rx="29" ry="32" fill="url(#voltShell)" stroke="#ffe98b" strokeWidth="3" filter="url(#voltGlow)"/>
+      <path d="M43 35Q56 22 69 35" fill="none" stroke="#fff6b3" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M45 57q5-9 10 0M61 57q5-9 10 0" fill="none" stroke="#26354a" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M49 69q7 7 14 0" fill="none" stroke="#8a341d" strokeWidth="3" strokeLinecap="round"/>
+      <circle cx="35" cy="64" r="5" fill="#ff7b65" opacity=".8"/><circle cx="77" cy="64" r="5" fill="#ff7b65" opacity=".8"/>
+      <path d="M56 25v-9m-7 2 7-8 7 8" fill="none" stroke="#fff27a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+      {damaged && <path d="m42 45 8 8-7 8 12 8" fill="none" stroke="#fff" strokeWidth="3"/>}
+    </svg>
+  );
+}
+
+function CrowSprite() {
+  return (
+    <svg viewBox="0 0 100 76" className="crow-sprite" aria-label="Storm crow">
+      <defs><linearGradient id="crowFeather" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#53657d"/><stop offset="1" stopColor="#101d35"/></linearGradient></defs>
+      <path d="M16 49Q-1 17 28 26Q42 0 65 25Q94 16 87 47Q74 66 47 60Q25 65 16 49Z" fill="url(#crowFeather)" stroke="#9cb9dc" strokeWidth="2"/>
+      <path d="M42 42Q22 14 16 37Q31 40 42 53Q58 24 73 35Q67 48 55 55" fill="#263b59" stroke="#8199b8" strokeWidth="2"/>
+      <path d="m80 39 18 6-18 7" fill="#ffb13b" stroke="#ffda83" strokeWidth="2"/>
+      <circle cx="72" cy="34" r="4" fill="#fff"/><circle cx="73" cy="34" r="2" fill="#17243b"/>
+      <path d="M37 58 30 69m25-10 4 11" stroke="#ffb13b" strokeWidth="3" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+function StarSprite() {
+  return <svg viewBox="0 0 64 64" className="star-sprite" aria-label="Energy star"><defs><linearGradient id="starGold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fffca2"/><stop offset=".55" stopColor="#ffc52e"/><stop offset="1" stopColor="#ff7a18"/></linearGradient></defs><path d="m32 3 8 19 20 2-15 13 5 20-18-11-18 11 5-20L4 24l20-2Z" fill="url(#starGold)" stroke="#fff5a8" strokeWidth="3" strokeLinejoin="round"/><circle cx="32" cy="31" r="5" fill="#fff9d1"/></svg>;
+}
+
+export default function WireRunnerPage() {
+  const router = useRouter();
+  const [running, setRunning] = useState(false);
+  const [over, setOver] = useState(false);
+  const [lane, setLane] = useState(1);
+  const [things, setThings] = useState<Thing[]>([]);
+  const [score, setScore] = useState(0);
+  const [best, setBest] = useState(0);
+  const [speed, setSpeed] = useState(1);
+  const [flash, setFlash] = useState(false);
+  const laneRef = useRef(1);
+  const scoreRef = useRef(0);
+  const nextId = useRef(1);
+  const touchX = useRef<number | null>(null);
+
+  const endGame = useCallback(() => {
+    setRunning(false);
+    setOver(true);
+    setFlash(true);
+    setBest(old => {
+      const n = Math.max(old, scoreRef.current);
+      try { localStorage.setItem("sg-best-wire-runner", String(n)); } catch {}
+      return n;
+    });
+    window.setTimeout(() => setFlash(false), 500);
+  }, []);
+
+  const move = (d: number) => {
+    if (!running) return;
+    const n = Math.max(0, Math.min(2, laneRef.current + d));
+    laneRef.current = n;
+    setLane(n);
+  };
+
+  const start = () => {
+    laneRef.current = 1;
+    scoreRef.current = 0;
+    nextId.current = 1;
+    setLane(1);
+    setThings([]);
+    setScore(0);
+    setSpeed(1);
+    setOver(false);
+    setRunning(true);
+  };
+
+  useEffect(() => {
+    try { setBest(Number(localStorage.getItem("sg-best-wire-runner") || 0)); } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    let lastSpawn = 0;
+    const key = (e: KeyboardEvent) => {
+      if (["ArrowLeft", "a", "A"].includes(e.key)) { e.preventDefault(); move(-1); }
+      if (["ArrowRight", "d", "D"].includes(e.key)) { e.preventDefault(); move(1); }
+    };
+    window.addEventListener("keydown", key);
+    const timer = window.setInterval(() => {
+      setThings(old => {
+        let next = old.map(x => ({ ...x, y: x.y + 7.5 * speed })).filter(x => x.y < 112);
+        if (next.some(x => x.kind === "crow" && x.lane === laneRef.current && x.y > 77 && x.y < 98)) {
+          window.setTimeout(endGame, 0);
+        }
+        const before = next.length;
+        next = next.filter(x => !(x.kind === "star" && x.lane === laneRef.current && x.y > 77 && x.y < 98));
+        if (next.length < before) { scoreRef.current += 5; setScore(scoreRef.current); }
+        lastSpawn += 1;
+        if (lastSpawn >= 1 && Math.random() < .55 + Math.min(scoreRef.current / 1500, .12)) {
+          next.push({ id: nextId.current++, lane: Math.floor(Math.random() * 3), y: -13, kind: Math.random() < .68 ? "crow" : "star" });
+          lastSpawn = 0;
+        }
+        return next;
+      });
+      scoreRef.current += 1;
+      setScore(scoreRef.current);
+      setSpeed(1 + Math.floor(scoreRef.current / 120) * .12);
+    }, 390);
+    return () => { window.removeEventListener("keydown", key); window.clearInterval(timer); };
+  }, [running, speed, endGame]);
+
+  return (
+    <main className={"wr-page" + (flash ? " wr-flash" : "")}>
+      <div className="wr-ambient wr-ambient-one" /><div className="wr-ambient wr-ambient-two" />
+      <header className="wr-head">
+        <button className="wr-back" onClick={() => router.push("/")}><span>‹</span> SMART GAMES</button>
+        <div className="wr-brand"><span className="wr-brand-mark">✦</span><span>SMART GAMES <small>ARCADE LAB</small></span></div>
+        <span className="wr-edition">ORIGINAL GAME <i>●</i></span>
+      </header>
+      <section className="wr-shell">
+        <div className="wr-kicker"><span /> THE ELECTRIC SKYWAY <span /></div>
+        <h1>WIRE <b>RUNNER</b></h1>
+        <p className="wr-sub">One tiny hero. Three high-voltage lines. Endless adventure.</p>
+        <div className="wr-stats">
+          <div className="wr-stat"><span className="wr-stat-icon">✦</span><div><small>YOUR SCORE</small><strong>{String(score).padStart(4, "0")}</strong></div></div>
+          <div className="wr-stat"><span className="wr-stat-icon wr-best-icon">♛</span><div><small>PERSONAL BEST</small><strong>{String(best).padStart(4, "0")}</strong></div></div>
+          <div className="wr-stat"><span className="wr-stat-icon wr-speed-icon">⚡</span><div><small>WIRE SPEED</small><strong>{speed.toFixed(1)}<em>x</em></strong></div></div>
+        </div>
+
+        <div className="wr-stage" onTouchStart={e => { touchX.current = e.touches[0].clientX; }} onTouchEnd={e => { if (touchX.current !== null) { const dx = e.changedTouches[0].clientX - touchX.current; if (Math.abs(dx) > 25) move(dx > 0 ? 1 : -1); touchX.current = null; } }}>
+          <div className="wr-sky-glow" />
+          <div className="wr-sun"><span /></div>
+          <div className="wr-cloud wr-cloud-a"><i /><i /><i /></div><div className="wr-cloud wr-cloud-b"><i /><i /><i /></div>
+          <div className="wr-mountain wr-mountain-back" /><div className="wr-mountain wr-mountain-front" />
+          <div className="wr-city">{Array.from({ length: 13 }, (_, i) => <i key={i} style={{ height: (48 + ((i * 37) % 94)) + "px" }}><b /><b /><b /><b /></i>)}</div>
+          <div className="wr-ground"><span>SKYWAY • SECTOR 07</span><span>KEEP MOVING</span></div>
+          {[0, 1, 2].map(l => <div key={l} className={"wr-wire wire-" + l}><i /><b /></div>)}
+          <div className="wr-wire-cross wr-cross-a" /><div className="wr-wire-cross wr-cross-b" />
+          <div className="wr-speed-lines"><i /><i /><i /><i /><i /><i /><i /><i /></div>
+          {things.map(x => <div key={x.id} className={"wr-thing " + (x.kind === "crow" ? "wr-crow" : "wr-star")} style={{ left: (16.5 + x.lane * 33.5) + "%", top: x.y + "%" }}>{x.kind === "crow" ? <CrowSprite /> : <StarSprite />}</div>)}
+          <div className={"wr-runner" + (running ? " is-running" : "")} style={{ left: (16.5 + lane * 33.5) + "%", top: "86%" }}><div className="wr-runner-aura" /><VoltBug /></div>
+          {!running && <div className="wr-overlay"><div className="wr-panel">
+            <div className="wr-panel-top"><span>{over ? "RUN COMPLETE" : "WELCOME TO THE SKYWAY"}</span><b>✦</b></div>
+            <div className="wr-hero-preview"><span className="wr-orbit orbit-a" /><span className="wr-orbit orbit-b" /><VoltBug /></div>
+            <h2>{over ? "NICE FLIGHT!" : "READY, SPARK?"}</h2>
+            <p>{over ? "You scored " + score + " points. The skyway is calling — can you beat your record?" : "Guide Volt across the glowing wires. Dodge the storm crows and collect golden energy stars."}</p>
+            <button className="wr-start" onClick={start}><span>{over ? "PLAY AGAIN" : "START RUN"}</span><b>➜</b></button>
+            <div className="wr-panel-foot"><span>← → MOVE</span><span>✦ COLLECT</span><span>◈ SURVIVE</span></div>
+          </div></div>}
+          {running && <div className="wr-live-label"><i /> LIVE RUN <span>SECTOR 07</span></div>}
+          {over && <div className="wr-gameover-ribbon">FLIGHT ENDED</div>}
+        </div>
+
+        <div className="wr-controls"><button aria-label="Move left" onClick={() => move(-1)}>‹</button><div><strong>SWITCH WIRES</strong><small>CHOOSE YOUR PATH</small></div><button aria-label="Move right" onClick={() => move(1)}>›</button></div>
+        <div className="wr-help">KEYBOARD <b>← →</b> <span>•</span> WASD <b>A / D</b> <span>•</span> MOBILE <b>SWIPE</b></div>
+        <div className="wr-rules"><div><span className="rule-crow"><CrowSprite /></span><span><b>DODGE</b><small>STORM CROWS</small></span></div><div><span className="rule-star"><StarSprite /></span><span><b>COLLECT</b><small>ENERGY STARS +5</small></span></div><div><span className="rule-bolt">ϟ</span><span><b>SURVIVE</b><small>BEAT YOUR BEST</small></span></div></div>
+        <div className="wr-footer"><span>SMART GAMES ORIGINAL</span><span>BUILT FOR THE BRAVE <b>✦</b></span></div>
+      </section>
+      <style jsx>{`
+        *{box-sizing:border-box}
+        .wr-page{position:relative;isolation:isolate;min-height:100vh;overflow:hidden;color:#f4f8ff;background:radial-gradient(ellipse at 50% -10%,#174c70 0%,#0a1b34 38%,#050b19 76%,#030712 100%);padding:0 18px 45px;font-family:Inter,ui-sans-serif,system-ui,Arial,sans-serif}
+        .wr-ambient{position:absolute;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.24;pointer-events:none}.wr-ambient-one{width:320px;height:320px;background:#00c9ff;top:210px;left:-170px}.wr-ambient-two{width:380px;height:380px;background:#7b37ff;top:560px;right:-220px}
+        .wr-head{height:76px;width:min(980px,100%);margin:auto;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #9ce9ff20}
+        .wr-back{display:flex;align-items:center;gap:9px;background:#ffffff08;border:1px solid #8edbff35;color:#d8f5ff;border-radius:9px;padding:10px 13px;font-size:10px;font-weight:900;letter-spacing:1px;cursor:pointer}.wr-back span{font-size:20px;line-height:10px}
+        .wr-brand{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:1000;letter-spacing:2px;color:#e6faff}.wr-brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#37eaff,#4c7bff);color:#07152b;font-size:19px;box-shadow:0 0 24px #29d9ff66}.wr-brand small{display:block;font-size:7px;color:#83b5ce;letter-spacing:3px;margin-top:3px}
+        .wr-edition{font-size:8px;font-weight:900;letter-spacing:2px;color:#91b4cc}.wr-edition i{color:#91f4c0;font-style:normal;margin-left:5px;font-size:8px}
+        .wr-shell{position:relative;width:min(690px,100%);margin:31px auto 0;text-align:center}
+        .wr-kicker{display:flex;align-items:center;justify-content:center;gap:10px;font-size:8px;letter-spacing:4px;color:#7deaff;font-weight:1000}.wr-kicker span{width:24px;height:1px;background:linear-gradient(90deg,transparent,#63eaff)}
+        h1{font-size:clamp(43px,8vw,70px);line-height:.98;margin:13px 0 9px;letter-spacing:-3px;font-weight:1000;text-shadow:0 6px 35px #0007;color:#f6fbff}h1 b{font-weight:1000;color:#45e6ff;text-shadow:0 0 15px #00cfff,0 0 40px #00baff77}
+        .wr-sub{font-size:11px;color:#9abbd0;letter-spacing:.4px;margin:0}
+        .wr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 13px;text-align:left}
+        .wr-stat{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:9px 10px;border:1px solid #6ddaff25;border-radius:12px;background:linear-gradient(135deg,#12314bdb,#0a1b31e8);box-shadow:inset 0 1px #ffffff0d,0 7px 22px #0002}
+        .wr-stat-icon{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:10px;background:#36dfff1b;color:#ffe17a;font-size:19px}.wr-best-icon{color:#b5a1ff;background:#9d82ff1c}.wr-speed-icon{color:#5cecff;background:#28dfff1b}
+        .wr-stat small{display:block;font-size:7px;letter-spacing:1.5px;color:#88abc1;font-weight:900}.wr-stat strong{display:block;font-size:19px;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums}.wr-stat em{font-size:10px;color:#5ee8ff;font-style:normal;margin-left:2px}
+        .wr-stage{height:440px;position:relative;overflow:hidden;border:1px solid #70eaff70;border-radius:18px;background:linear-gradient(180deg,#0875a8 0%,#15a6c2 30%,#254f83 65%,#102441 100%);box-shadow:0 0 0 4px #31d8ff0b,0 18px 60px #0009,inset 0 0 70px #a3f5ff22;touch-action:pan-y}
+        .wr-sky-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 22%,#e5ffff55,transparent 43%),linear-gradient(180deg,#7beaff20,transparent 65%);pointer-events:none}
+        .wr-sun{position:absolute;width:116px;height:116px;top:34px;left:50%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#fff9ca 0%,#fff2a2 35%,#ffdf7b77 61%,transparent 72%);filter:drop-shadow(0 0 24px #fff0a8aa);opacity:.9}.wr-sun span{position:absolute;inset:14px;border-radius:50%;background:linear-gradient(145deg,#fff9d4,#ffc76d);box-shadow:0 0 35px #fff4b5}
+        .wr-cloud{position:absolute;width:110px;height:28px;border-radius:30px;background:#e6fbff55;filter:blur(.4px);opacity:.8}.wr-cloud i{position:absolute;bottom:5px;width:40px;height:40px;border-radius:50%;background:#e6fbff66}.wr-cloud i:nth-child(1){left:12px}.wr-cloud i:nth-child(2){left:39px;width:51px;height:51px}.wr-cloud i:nth-child(3){right:2px;width:32px;height:32px}.wr-cloud-a{top:104px;left:7%;transform:scale(.9);animation:cloud-drift 18s linear infinite}.wr-cloud-b{top:157px;right:5%;transform:scale(.62);opacity:.6;animation:cloud-drift 24s linear infinite reverse}
+        @keyframes cloud-drift{0%{translate:-12px 0}50%{translate:16px 5px}100%{translate:-12px 0}}
+        .wr-mountain{position:absolute;left:-10%;width:120%;bottom:78px;clip-path:polygon(0 100%,0 66%,9% 51%,17% 73%,29% 28%,41% 67%,53% 17%,64% 69%,76% 34%,89% 71%,100% 43%,100% 100%)}.wr-mountain-back{height:190px;background:linear-gradient(160deg,#6685a9,#294b75 65%,#193b62);opacity:.8}.wr-mountain-front{height:130px;bottom:56px;background:linear-gradient(160deg,#385b7b,#173451 70%);clip-path:polygon(0 100%,0 62%,13% 42%,25% 76%,40% 32%,54% 78%,68% 27%,81% 70%,92% 40%,100% 61%,100% 100%);opacity:.92}
+        .wr-city{position:absolute;bottom:52px;left:0;right:0;height:150px;display:flex;align-items:end;justify-content:space-around;opacity:.78}.wr-city i{position:relative;display:block;width:5.5%;max-width:34px;background:linear-gradient(90deg,#102947,#244969 50%,#10233f);border:1px solid #83d9ef26;border-bottom:0;box-shadow:inset 4px 0 #b6efff0a}.wr-city i b{display:inline-block;width:4px;height:5px;margin:8px 3px 0;background:#a9efff8c;box-shadow:0 0 5px #b6f7ff}
+        .wr-ground{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(180deg,#0c2947,#07162a);border-top:1px solid #6feaff50;color:#7ba9c6;font-size:7px;letter-spacing:2px;font-weight:900}
+        .wr-wire{position:absolute;top:0;bottom:0;width:5px;background:linear-gradient(90deg,#1d91b7,#d8ffff 42%,#fff 55%,#31c5ff);box-shadow:0 0 6px #b5f7ff,0 0 18px #20cfff,0 0 36px #00caff77;z-index:2}.wr-wire:before{content:"";position:absolute;inset:0 -8px;background:linear-gradient(180deg,transparent,#c5ffff77,transparent);filter:blur(7px)}.wr-wire i{position:absolute;inset:0 -2px;background:repeating-linear-gradient(180deg,transparent 0 22px,#fff 23px 25px,transparent 26px 44px);opacity:.7;animation:wire-flow 1.3s linear infinite}.wr-wire b{position:absolute;top:0;bottom:0;left:50%;width:1px;background:#fff;opacity:.9}
+        .wire-0{left:16.5%}.wire-1{left:50%}.wire-2{left:83.5%}@keyframes wire-flow{to{background-position:0 44px}}
+        .wr-wire-cross{position:absolute;left:7%;right:7%;height:1px;background:linear-gradient(90deg,transparent,#a9eaff77,transparent);z-index:1}.wr-cross-a{top:30%}.wr-cross-b{top:63%}
+        .wr-speed-lines{position:absolute;inset:0;overflow:hidden;pointer-events:none}.wr-speed-lines i{position:absolute;width:1px;height:70px;background:linear-gradient(transparent,#d7ffff66,transparent);animation:fall 1.8s linear infinite}.wr-speed-lines i:nth-child(1){left:8%;animation-delay:-.2s}.wr-speed-lines i:nth-child(2){left:29%;animation-delay:-1.1s}.wr-speed-lines i:nth-child(3){left:42%;animation-delay:-.7s}.wr-speed-lines i:nth-child(4){left:63%;animation-delay:-1.4s}.wr-speed-lines i:nth-child(5){left:91%;animation-delay:-.4s}.wr-speed-lines i:nth-child(6){left:74%;animation-delay:-1.7s}.wr-speed-lines i:nth-child(7){left:21%;animation-delay:-.9s}.wr-speed-lines i:nth-child(8){left:56%;animation-delay:-.5s}@keyframes fall{from{transform:translateY(-90px)}to{transform:translateY(540px)}}
+        .wr-thing,.wr-runner{position:absolute;transform:translate(-50%,-50%);z-index:4;transition:left .13s cubic-bezier(.2,.8,.2,1)}.wr-thing{width:56px;height:56px;display:grid;place-items:center}.crow-sprite{width:58px;filter:drop-shadow(0 5px 5px #08152b99);animation:crow-flap .26s ease-in-out infinite alternate}.star-sprite{width:39px;filter:drop-shadow(0 0 11px #ffe57c);animation:star-turn 1.2s ease-in-out infinite alternate}@keyframes crow-flap{to{transform:translateY(-5px) rotate(-5deg)}}@keyframes star-turn{to{transform:scale(1.15) rotate(12deg)}}
+        .wr-runner{width:92px;height:92px;display:grid;place-items:center}.volt-bug{position:relative;z-index:2;width:100%;height:100%;filter:drop-shadow(0 7px 7px #00142688)}.wr-runner-aura{position:absolute;width:70px;height:70px;border-radius:50%;background:#ffcf4c66;filter:blur(15px);box-shadow:0 0 35px #fff27a}.wr-runner.is-running{animation:runner-bob .3s ease-in-out infinite alternate}@keyframes runner-bob{to{transform:translate(-50%,-56%) rotate(2deg)}}
+        .wr-overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:linear-gradient(180deg,#06172c70,#061326bb);backdrop-filter:blur(3px);padding:16px}.wr-panel{width:min(390px,100%);padding:17px 24px 16px;border:1px solid #b2f5ff6b;border-radius:19px;background:linear-gradient(150deg,#163f5eeF,#0a1c34f5 68%,#101b3bf5);box-shadow:0 18px 55px #0009,inset 0 1px #fff3;text-align:center}.wr-panel-top{display:flex;align-items:center;justify-content:space-between;color:#9eeeff;font-size:8px;letter-spacing:2px;font-weight:1000}.wr-panel-top b{color:#ffe17b;font-size:18px}.wr-hero-preview{position:relative;width:95px;height:85px;margin:2px auto 0;display:grid;place-items:center}.wr-hero-preview .volt-bug{width:88px;height:88px}.wr-orbit{position:absolute;width:92px;height:38px;border:1px solid #6ceaff66;border-radius:50%;transform:rotate(-25deg);box-shadow:0 0 14px #4ce6ff33}.orbit-b{transform:rotate(55deg);width:72px;height:72px;border-color:#ffe28b55}.wr-panel h2{font-size:24px;letter-spacing:1px;margin:0 0 7px;color:#fff;text-shadow:0 0 18px #4bdcff77}.wr-panel p{font-size:10px;line-height:1.65;color:#c1d7e7;margin:0 auto 13px;max-width:300px}.wr-start{display:flex;align-items:center;justify-content:center;gap:25px;width:100%;border:0;border-radius:10px;padding:13px 20px;background:linear-gradient(100deg,#ffe37b,#ffad35);color:#38200a;font-size:11px;font-weight:1000;letter-spacing:2px;box-shadow:0 5px 0 #b76b1b,0 0 25px #ffbd4a55;cursor:pointer}.wr-start b{font-size:18px}.wr-panel-foot{display:flex;justify-content:space-around;margin-top:17px;color:#91b8d2;font-size:7px;font-weight:900;letter-spacing:1px}
+        .wr-live-label{position:absolute;top:13px;left:13px;z-index:6;padding:7px 10px;border:1px solid #9bffe766;border-radius:30px;background:#071e31cc;color:#9dffcf;font-size:8px;font-weight:1000;letter-spacing:1.5px}.wr-live-label i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#63ffb5;box-shadow:0 0 8px #63ffb5;margin-right:6px}.wr-live-label span{color:#8bb7d0;margin-left:8px}.wr-gameover-ribbon{position:absolute;z-index:9;top:48px;left:50%;transform:translateX(-50%);padding:7px 17px;border:1px solid #ffb68c66;border-radius:30px;background:#3d1829dd;color:#ffd0a5;font-size:8px;font-weight:1000;letter-spacing:2px}.wr-flash .wr-stage{animation:hit-flash .2s linear 2}@keyframes hit-flash{50%{filter:brightness(1.8) saturate(1.6)}}
+        .wr-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:15px auto 7px}.wr-controls button{width:60px;height:45px;border-radius:11px;border:1px solid #68dfff80;background:linear-gradient(145deg,#185579,#0b2946);color:#e9fbff;font-size:35px;line-height:20px;box-shadow:0 5px 0 #061426,0 0 18px #13cfff22;cursor:pointer}.wr-controls div{min-width:120px}.wr-controls strong{display:block;font-size:9px;letter-spacing:2px;color:#d7f5ff}.wr-controls small{display:block;margin-top:4px;font-size:7px;letter-spacing:1.5px;color:#7ea9c4}
+        .wr-help{font-size:8px;color:#769bb6;letter-spacing:1.3px}.wr-help b{color:#c9f7ff}.wr-help span{margin:0 7px;color:#37d9ff}
+        .wr-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.wr-rules>div{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 6px;border:1px solid #6ddaff20;border-radius:11px;background:linear-gradient(130deg,#102b43,#0a1b30)}.wr-rules>div>span:first-child{width:34px;height:34px;display:grid;place-items:center}.wr-rules .crow-sprite{width:38px}.wr-rules .star-sprite{width:27px}.rule-bolt{font-size:27px;color:#6deaff;text-shadow:0 0 12px #23cfff}.wr-rules b{display:block;text-align:left;color:#e1f7ff;font-size:8px;letter-spacing:1px}.wr-rules small{display:block;text-align:left;color:#7da5bd;font-size:6px;letter-spacing:.8px;margin-top:4px}
+        .wr-footer{display:flex;justify-content:space-between;margin-top:19px;padding-top:13px;border-top:1px solid #78dfff1c;color:#638ba7;font-size:7px;font-weight:900;letter-spacing:1.7px}.wr-footer b{color:#ffe17b;margin-left:4px}
+        @media(max-width:540px){.wr-page{padding:0 12px 32px}.wr-head{height:66px}.wr-brand{font-size:8px;letter-spacing:1px}.wr-brand-mark{width:28px;height:28px}.wr-edition{font-size:6px;letter-spacing:1px}.wr-back{padding:9px 10px;font-size:8px}.wr-shell{margin-top:25px}.wr-stage{height:420px;border-radius:14px}.wr-stats{gap:6px;margin-top:18px}.wr-stat{gap:6px;min-height:58px;padding:7px 4px}.wr-stat-icon{flex-basis:26px;height:26px;font-size:15px}.wr-stat small{font-size:6px;letter-spacing:.8px}.wr-stat strong{font-size:16px}.wr-rules{gap:5px;margin-top:16px}.wr-rules>div{gap:4px;padding:8px 3px}.wr-rules>div>span:first-child{width:27px}.wr-rules .crow-sprite{width:30px}.wr-rules .star-sprite{width:23px}.wr-rules b{font-size:7px}.wr-rules small{font-size:5px;letter-spacing:0}.wr-panel{padding:14px 16px}.wr-panel h2{font-size:21px}.wr-help{font-size:7px}.wr-footer{font-size:6px;letter-spacing:1px}}
+        @media(prefers-reduced-motion:reduce){.wr-page *{animation:none!important;transition:none!important}}
+      `}</style>
+    </main>
+  );
 }
