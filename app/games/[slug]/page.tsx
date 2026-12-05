@@ -20,7 +20,8 @@ const quiz = [
  {q:"How many minutes are in two hours?",a:["100","110","120","140"],correct:2}
 ];
 const words = ["PLANET","GARDEN","PUZZLE","ORANGE","BRIGHT","SILVER","STREAM","CASTLE"];
-const shuffle = <T,>(arr:T[]) => [...arr].sort(()=>Math.random()-.5);\nfunction makeSolvablePuzzle(){let board=[1,2,3,4,5,6,7,8,0];let prev=-1;for(let step=0;step<70;step++){const z=board.indexOf(0);const opts=[z-3,z+3,...(z%3>0?[z-1]:[]),...(z%3<2?[z+1]:[])].filter(i=>i>=0&&i<9&&Math.abs(Math.floor(i/3)-Math.floor(z/3))+Math.abs(i%3-z%3)===1&&i!==prev);const pick=opts[Math.floor(Math.random()*opts.length)];[board[z],board[pick]]=[board[pick],board[z]];prev=z;}return board;}
+const shuffle = <T,>(arr:T[]) => [...arr].sort(()=>Math.random()-.5);
+function makeSolvablePuzzle(){let board=[1,2,3,4,5,6,7,8,0];let prev=-1;for(let step=0;step<70;step++){const z=board.indexOf(0);const opts=[z-3,z+3,...(z%3>0?[z-1]:[]),...(z%3<2?[z+1]:[])].filter(i=>i>=0&&i<9&&Math.abs(Math.floor(i/3)-Math.floor(z/3))+Math.abs(i%3-z%3)===1&&i!==prev);const pick=opts[Math.floor(Math.random()*opts.length)];[board[z],board[pick]]=[board[pick],board[z]];prev=z;}return board;}
 export default function GamePage(){
  const params=useParams<{slug:string}>(); const router=useRouter(); const slug=params.slug;
  const [lang,setLang]=useState<Lang>("en"); const ar=lang==="ar";
