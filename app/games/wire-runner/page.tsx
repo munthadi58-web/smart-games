@@ -153,7 +153,7 @@ export default function WireRunnerPage() {
         else { endGame(); return; }
       }
       const collectedPower = next.find(x => (x.kind === "shield" || x.kind === "magnet") && x.lane === laneRef.current && x.y > 81 && x.y < 91);
-      if (collectedPower) { setPower(collectedPower.kind); powerUntil.current = now + 6500; next = next.filter(x => x.id !== collectedPower.id); }
+      if (collectedPower) { setPower(collectedPower.kind as "shield" | "magnet"); powerUntil.current = now + 6500; next = next.filter(x => x.id !== collectedPower.id); }
       const collected = next.filter(x => x.kind === "star" && (x.lane === laneRef.current || (powerUntil.current > now && power === "magnet")) && x.y > 81 && x.y < 91).length;
       if (collected) {
         scoreRef.current += collected * 5;
