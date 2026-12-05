@@ -189,6 +189,7 @@ export default function WireRunnerPage() {
         <span className="wr-edition">ORIGINAL GAME <i>●</i></span>
       </header>
       <section className="wr-shell">
+        <div className="wr-cover-art"><img src="/wire-runner-cover.svg" alt="Wire Runner — The Electric Skyway cover" /></div>
         <div className="wr-kicker"><span /> THE ELECTRIC SKYWAY <span /></div>
         <h1>WIRE <b>RUNNER</b></h1>
         <p className="wr-sub">One tiny hero. Three high-voltage lines. Endless adventure.</p>
@@ -238,6 +239,7 @@ export default function WireRunnerPage() {
         .wr-brand{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:1000;letter-spacing:2px;color:#e6faff}.wr-brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#37eaff,#4c7bff);color:#07152b;font-size:19px;box-shadow:0 0 24px #29d9ff66}.wr-brand small{display:block;font-size:7px;color:#83b5ce;letter-spacing:3px;margin-top:3px}
         .wr-edition{font-size:8px;font-weight:900;letter-spacing:2px;color:#91b4cc}.wr-edition i{color:#91f4c0;font-style:normal;margin-left:5px;font-size:8px}
         .wr-shell{position:relative;width:min(690px,100%);margin:31px auto 0;text-align:center}
+        .wr-cover-art{width:100%;margin:0 auto 20px;overflow:hidden;border:1px solid #45eaff99;border-radius:16px;box-shadow:0 0 0 3px #00dfff15,0 0 34px #00cfff33,0 16px 38px #0008;line-height:0}.wr-cover-art img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
         .wr-kicker{display:flex;align-items:center;justify-content:center;gap:10px;font-size:8px;letter-spacing:4px;color:#7deaff;font-weight:1000}.wr-kicker span{width:24px;height:1px;background:linear-gradient(90deg,transparent,#63eaff)}
         h1{font-size:clamp(43px,8vw,70px);line-height:.98;margin:13px 0 9px;letter-spacing:-3px;font-weight:1000;text-shadow:0 6px 35px #0007;color:#f6fbff}h1 b{font-weight:1000;color:#45e6ff;text-shadow:0 0 15px #00cfff,0 0 40px #00baff77}
         .wr-sub{font-size:11px;color:#9abbd0;letter-spacing:.4px;margin:0}
