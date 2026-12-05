@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-type Thing = { id: number; lane: number; y: number; kind: "crow" | "star" };
+type Thing = { id: number; lane: number; y: number; kind: "raven" | "hawk" | "drone" | "star" };
 
 function VoltBug({ damaged = false }: { damaged?: boolean }) {
   return (
@@ -29,19 +29,41 @@ function VoltBug({ damaged = false }: { damaged?: boolean }) {
   );
 }
 
-function CrowSprite() {
+function NeonBirdSprite({ kind }: { kind: "raven" | "hawk" | "drone" }) {
+  const palette = kind === "raven"
+    ? { main: "#a43cff", light: "#edb4ff", dark: "#24104c", eye: "#ff4df0" }
+    : kind === "hawk"
+    ? { main: "#00d9ff", light: "#c4fbff", dark: "#073c65", eye: "#fff36a" }
+    : { main: "#65ff9b", light: "#d4ffe5", dark: "#064b42", eye: "#ff4df0" };
   return (
-    <svg viewBox="0 0 100 76" className="crow-sprite" aria-label="Storm crow">
-      <defs><linearGradient id="crowFeather" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#53657d"/><stop offset="1" stopColor="#101d35"/></linearGradient></defs>
-      <path d="M16 49Q-1 17 28 26Q42 0 65 25Q94 16 87 47Q74 66 47 60Q25 65 16 49Z" fill="url(#crowFeather)" stroke="#9cb9dc" strokeWidth="2"/>
-      <path d="M42 42Q22 14 16 37Q31 40 42 53Q58 24 73 35Q67 48 55 55" fill="#263b59" stroke="#8199b8" strokeWidth="2"/>
-      <path d="m80 39 18 6-18 7" fill="#ffb13b" stroke="#ffda83" strokeWidth="2"/>
-      <circle cx="72" cy="34" r="4" fill="#fff"/><circle cx="73" cy="34" r="2" fill="#17243b"/>
-      <path d="M37 58 30 69m25-10 4 11" stroke="#ffb13b" strokeWidth="3" strokeLinecap="round"/>
+    <svg viewBox="0 0 112 82" className={"crow-sprite bird-" + kind} role="img" aria-label={kind + " neon sky bird"}>
+      <defs>
+        <linearGradient id={"bird-grad-" + kind} x1="0" y1="0" x2="1" y2="1"><stop stopColor={palette.light}/><stop offset=".45" stopColor={palette.main}/><stop offset="1" stopColor={palette.dark}/></linearGradient>
+        <filter id={"bird-glow-" + kind}><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <ellipse cx="55" cy="73" rx="31" ry="5" fill="#050a22" opacity=".4"/>
+      {kind === "raven" ? <>
+        <path d="M44 37Q13 1 3 18Q17 22 12 43Q24 33 34 56L47 61M69 37Q99 1 109 18Q95 22 100 43Q88 33 78 56L65 61" fill={"url(#bird-grad-" + kind + ")"} stroke={palette.light} strokeWidth="2.5" filter={"url(#bird-glow-" + kind + ")"} />
+        <path d="M43 43Q18 22 13 31M43 50Q23 37 17 45M69 43Q94 22 99 31M69 50Q89 37 95 45" fill="none" stroke={palette.light} strokeWidth="2" opacity=".8"/>
+        <path d="M42 39Q47 16 64 18Q83 19 84 41Q81 61 62 64Q40 59 38 44Z" fill={"url(#bird-grad-" + kind + ")"} stroke={palette.light} strokeWidth="2"/>
+        <path d="m80 38 25 8-24 8q7-8-1-16Z" fill="#ffbd59" stroke="#fff0a4" strokeWidth="2"/>
+      </> : kind === "hawk" ? <>
+        <path d="M45 39Q18 2 2 12Q13 34 29 49L43 58M67 39Q94 2 110 12Q99 34 83 49L69 58" fill={"url(#bird-grad-" + kind + ")"} stroke={palette.light} strokeWidth="3" filter={"url(#bird-glow-" + kind + ")"} />
+        <path d="M42 38 15 22 35 48M70 38 97 22 77 48" fill="none" stroke={palette.light} strokeWidth="3"/>
+        <path d="M43 35Q54 13 70 30L82 48 63 64 39 49Z" fill={"url(#bird-grad-" + kind + ")"} stroke={palette.light} strokeWidth="2"/>
+        <path d="m70 37 15 5-13 12-8-10Z" fill="#ffda65" stroke="#fff4ac" strokeWidth="2"/>
+      </> : <>
+        <path d="M42 35 15 12 10 37 37 48M70 35 97 12 102 37 75 48" fill={"url(#bird-grad-" + kind + ")"} stroke={palette.light} strokeWidth="3" filter={"url(#bird-glow-" + kind + ")"} />
+        <path d="M42 37 31 17 53 27 69 27 91 17 80 37" fill="none" stroke={palette.light} strokeWidth="3"/>
+        <path d="M42 34 56 25 70 34 77 53 56 65 35 53Z" fill={"url(#bird-grad-" + kind + ")"} stroke={palette.light} strokeWidth="2"/>
+        <circle cx="56" cy="43" r="8" fill="#071b2d" stroke={palette.light} strokeWidth="2"/><path d="m53 42 6 0-3 5Z" fill={palette.eye}/>
+      </>}
+      {kind !== "drone" && <><circle cx="70" cy="34" r="8" fill={palette.eye} opacity=".35" filter={"url(#bird-glow-" + kind + ")"} /><circle cx="70" cy="34" r="4" fill={palette.eye}/><circle cx="71" cy="33" r="1.5" fill="#fff"/></>}
+      <path d="M48 60 43 70m18-9 4 9" stroke={palette.light} strokeWidth="3" strokeLinecap="round"/>
+      <path d="m42 70-6 3m6-3 5 3m18-3-5 3m5-3 5 3" stroke={palette.light} strokeWidth="2" strokeLinecap="round"/>
     </svg>
   );
 }
-
 function StarSprite() {
   return <svg viewBox="0 0 64 64" className="star-sprite" aria-label="Energy star"><defs><linearGradient id="starGold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fffca2"/><stop offset=".55" stopColor="#ffc52e"/><stop offset="1" stopColor="#ff7a18"/></linearGradient></defs><path d="m32 3 8 19 20 2-15 13 5 20-18-11-18 11 5-20L4 24l20-2Z" fill="url(#starGold)" stroke="#fff5a8" strokeWidth="3" strokeLinejoin="round"/><circle cx="32" cy="31" r="5" fill="#fff9d1"/></svg>;
 }
@@ -118,7 +140,7 @@ export default function WireRunnerPage() {
       scoreClock += dt * 1000;
       const pace = speedRef.current;
       let next = thingsRef.current.map(x => ({ ...x, y: x.y + dt * 72 * pace })).filter(x => x.y < 112);
-      if (next.some(x => x.kind === "crow" && x.lane === laneRef.current && x.y > 81 && x.y < 91)) { endGame(); return; }
+      if (next.some(x => x.kind !== "star" && x.lane === laneRef.current && x.y > 81 && x.y < 91)) { endGame(); return; }
       const collected = next.filter(x => x.kind === "star" && x.lane === laneRef.current && x.y > 81 && x.y < 91).length;
       if (collected) {
         scoreRef.current += collected * 5;
@@ -126,7 +148,7 @@ export default function WireRunnerPage() {
         next = next.filter(x => !(x.kind === "star" && x.lane === laneRef.current && x.y > 81 && x.y < 91));
       }
       if (spawnClock >= Math.max(520, 1050 / pace)) {
-        next.push({ id: nextId.current++, lane: Math.floor(Math.random() * 3), y: -12, kind: Math.random() < .72 ? "crow" : "star" });
+        next.push({ id: nextId.current++, lane: Math.floor(Math.random() * 3), y: -12, kind: Math.random() < .28 ? "star" : (["raven", "hawk", "drone"] as const)[Math.floor(Math.random() * 3)] });
         spawnClock = 0;
       }
       if (scoreClock >= 1000) {
@@ -171,7 +193,7 @@ export default function WireRunnerPage() {
           {[0, 1, 2].map(l => <div key={l} className={"wr-wire wire-" + l}><i /><b /></div>)}
           <div className="wr-wire-cross wr-cross-a" /><div className="wr-wire-cross wr-cross-b" />
           <div className="wr-speed-lines"><i /><i /><i /><i /><i /><i /><i /><i /></div>
-          {things.map(x => <div key={x.id} className={"wr-thing " + (x.kind === "crow" ? "wr-crow" : "wr-star")} style={{ left: (16.5 + x.lane * 33.5) + "%", top: x.y + "%" }}>{x.kind === "crow" ? <CrowSprite /> : <StarSprite />}</div>)}
+          {things.map(x => <div key={x.id} className={"wr-thing " + (x.kind !== "star" ? "wr-crow" : "wr-star")} style={{ left: (16.5 + x.lane * 33.5) + "%", top: x.y + "%" }}>{x.kind !== "star" ? <NeonBirdSprite kind="raven" /> : <StarSprite />}</div>)}
           <div className={"wr-runner" + (running ? " is-running" : "")} style={{ left: (16.5 + lane * 33.5) + "%", top: "86%" }}><div className="wr-runner-aura" /><VoltBug /></div>
           {!running && <div className="wr-overlay"><div className="wr-panel">
             <div className="wr-panel-top"><span>{over ? "RUN COMPLETE" : "WELCOME TO THE SKYWAY"}</span><b>✦</b></div>
@@ -187,7 +209,7 @@ export default function WireRunnerPage() {
 
         <div className="wr-controls"><button aria-label="Move left" onClick={() => move(-1)}>‹</button><div><strong>SWITCH WIRES</strong><small>CHOOSE YOUR PATH</small></div><button aria-label="Move right" onClick={() => move(1)}>›</button></div>
         <div className="wr-help">KEYBOARD <b>← →</b> <span>•</span> WASD <b>A / D</b> <span>•</span> MOBILE <b>SWIPE</b></div>
-        <div className="wr-rules"><div><span className="rule-crow"><CrowSprite /></span><span><b>DODGE</b><small>STORM CROWS</small></span></div><div><span className="rule-star"><StarSprite /></span><span><b>COLLECT</b><small>ENERGY STARS +5</small></span></div><div><span className="rule-bolt">ϟ</span><span><b>SURVIVE</b><small>BEAT YOUR BEST</small></span></div></div>
+        <div className="wr-rules"><div><span className="rule-crow"><CrowSprite /></span><span><b>DODGE</b><small>NEON SKY BIRDS</small></span></div><div><span className="rule-star"><StarSprite /></span><span><b>COLLECT</b><small>ENERGY STARS +5</small></span></div><div><span className="rule-bolt">ϟ</span><span><b>SURVIVE</b><small>BEAT YOUR BEST</small></span></div></div>
         <div className="wr-footer"><span>SMART GAMES ORIGINAL</span><span>BUILT FOR THE BRAVE <b>✦</b></span></div>
       </section>
       <style jsx>{`
