@@ -189,7 +189,7 @@ export default function WireRunnerPage() {
         <span className="wr-edition">ORIGINAL GAME <i>●</i></span>
       </header>
       <section className="wr-shell">
-        <div className="wr-cover-art"><img src="/wire-runner-cover.svg" alt="Wire Runner — The Electric Skyway cover" /></div>
+        <div className="wr-cover-art"><img src="/wire-runner-cover.svg?v=2" alt="Wire Runner — The Electric Skyway cover" width="1200" height="675" loading="eager" fetchPriority="high" /></div>
         <div className="wr-kicker"><span /> THE ELECTRIC SKYWAY <span /></div>
         <h1>WIRE <b>RUNNER</b></h1>
         <p className="wr-sub">One tiny hero. Three high-voltage lines. Endless adventure.</p>
