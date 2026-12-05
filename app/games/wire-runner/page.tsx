@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-type Thing = { id: number; lane: number; y: number; kind: "raven" | "hawk" | "drone" | "star" };
+type Thing = { id: number; lane: number; y: number; kind: "raven" | "hawk" | "drone" | "star" | "shield" | "magnet" };
 
 function VoltBug({ damaged = false }: { damaged?: boolean }) {
   return (
@@ -71,6 +71,9 @@ function StarSprite() {
 export default function WireRunnerPage() {
   const router = useRouter();
   const [running, setRunning] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [power, setPower] = useState<"shield" | "magnet" | null>(null);
+  const powerUntil = useRef(0);
   const [over, setOver] = useState(false);
   const [lane, setLane] = useState(1);
   const [things, setThings] = useState<Thing[]>([]);
@@ -115,6 +118,9 @@ export default function WireRunnerPage() {
     speedRef.current = 1;
     setSpeed(1);
     setOver(false);
+    setPaused(false);
+    setPower(null);
+    powerUntil.current = 0;
     setRunning(true);
   };
 
@@ -123,7 +129,7 @@ export default function WireRunnerPage() {
   }, []);
 
   useEffect(() => {
-    if (!running) return;
+    if (!running || paused) return;
     let lastFrame = performance.now();
     let spawnClock = 0;
     let scoreClock = 0;
@@ -140,15 +146,24 @@ export default function WireRunnerPage() {
       scoreClock += dt * 1000;
       const pace = speedRef.current;
       let next = thingsRef.current.map(x => ({ ...x, y: x.y + dt * 72 * pace })).filter(x => x.y < 112);
-      if (next.some(x => x.kind !== "star" && x.lane === laneRef.current && x.y > 81 && x.y < 91)) { endGame(); return; }
-      const collected = next.filter(x => x.kind === "star" && x.lane === laneRef.current && x.y > 81 && x.y < 91).length;
+      if (powerUntil.current && now > powerUntil.current) { powerUntil.current = 0; setPower(null); }
+      const hit = next.find(x => ["raven", "hawk", "drone"].includes(x.kind) && x.lane === laneRef.current && x.y > 81 && x.y < 91);
+      if (hit) {
+        if (powerUntil.current > now && power === "shield") { next = next.filter(x => x.id !== hit.id); powerUntil.current = 0; setPower(null); setFlash(true); window.setTimeout(() => setFlash(false), 180); }
+        else { endGame(); return; }
+      }
+      const collectedPower = next.find(x => (x.kind === "shield" || x.kind === "magnet") && x.lane === laneRef.current && x.y > 81 && x.y < 91);
+      if (collectedPower) { setPower(collectedPower.kind); powerUntil.current = now + 6500; next = next.filter(x => x.id !== collectedPower.id); }
+      const collected = next.filter(x => x.kind === "star" && (x.lane === laneRef.current || (powerUntil.current > now && power === "magnet")) && x.y > 81 && x.y < 91).length;
       if (collected) {
         scoreRef.current += collected * 5;
         setScore(scoreRef.current);
         next = next.filter(x => !(x.kind === "star" && x.lane === laneRef.current && x.y > 81 && x.y < 91));
       }
-      if (spawnClock >= Math.max(520, 1050 / pace)) {
-        next.push({ id: nextId.current++, lane: Math.floor(Math.random() * 3), y: -12, kind: Math.random() < .28 ? "star" : (["raven", "hawk", "drone"] as const)[Math.floor(Math.random() * 3)] });
+      if (spawnClock >= Math.max(470, 980 / pace)) {
+        const roll = Math.random();
+        const kind: Thing["kind"] = roll < .055 ? "shield" : roll < .105 ? "magnet" : roll < .40 ? "star" : (["raven", "hawk", "drone"] as const)[Math.floor(Math.random() * 3)];
+        next.push({ id: nextId.current++, lane: Math.floor(Math.random() * 3), y: -12, kind });
         spawnClock = 0;
       }
       if (scoreClock >= 1000) {
@@ -163,7 +178,7 @@ export default function WireRunnerPage() {
       setThings(next);
     }, 32);
     return () => { window.removeEventListener("keydown", key); window.clearInterval(timer); };
-  }, [running, endGame]);
+  }, [running, paused, endGame, power]);
 
   return (
     <main className={"wr-page" + (flash ? " wr-flash" : "")}>
@@ -193,23 +208,24 @@ export default function WireRunnerPage() {
           {[0, 1, 2].map(l => <div key={l} className={"wr-wire wire-" + l}><i /><b /></div>)}
           <div className="wr-wire-cross wr-cross-a" /><div className="wr-wire-cross wr-cross-b" />
           <div className="wr-speed-lines"><i /><i /><i /><i /><i /><i /><i /><i /></div>
-          {things.map(x => <div key={x.id} className={"wr-thing " + (x.kind !== "star" ? "wr-crow" : "wr-star")} style={{ left: (16.5 + x.lane * 33.5) + "%", top: x.y + "%" }}>{x.kind !== "star" ? <NeonBirdSprite kind={x.kind as "raven" | "hawk" | "drone"} /> : <StarSprite />}</div>)}
+          {things.map(x => <div key={x.id} className={"wr-thing " + (x.kind !== "star" ? "wr-crow" : "wr-star")} style={{ left: (16.5 + x.lane * 33.5) + "%", top: x.y + "%" }}>{x.kind === "star" ? <StarSprite /> : x.kind === "shield" ? <span className="wr-power-token shield-token">⬡</span> : x.kind === "magnet" ? <span className="wr-power-token magnet-token">⌁</span> : <NeonBirdSprite kind={x.kind as "raven" | "hawk" | "drone"} />}</div>)}
           <div className={"wr-runner" + (running ? " is-running" : "")} style={{ left: (16.5 + lane * 33.5) + "%", top: "86%" }}><div className="wr-runner-aura" /><VoltBug /></div>
           {!running && <div className="wr-overlay"><div className="wr-panel">
             <div className="wr-panel-top"><span>{over ? "RUN COMPLETE" : "WELCOME TO THE SKYWAY"}</span><b>✦</b></div>
             <div className="wr-hero-preview"><span className="wr-orbit orbit-a" /><span className="wr-orbit orbit-b" /><VoltBug /></div>
             <h2>{over ? "NICE FLIGHT!" : "READY, SPARK?"}</h2>
-            <p>{over ? "You scored " + score + " points. The skyway is calling — can you beat your record?" : "Guide Volt across the glowing wires. Dodge the storm crows and collect golden energy stars."}</p>
+            <p>{over ? "You scored " + score + " points. The skyway is calling — can you beat your record?" : "Guide Volt across the glowing wires. Dodge neon birds, collect stars, and grab rare shield and magnet power-ups."}</p>
             <button className="wr-start" onClick={start}><span>{over ? "PLAY AGAIN" : "START RUN"}</span><b>➜</b></button>
             <div className="wr-panel-foot"><span>← → MOVE</span><span>✦ COLLECT</span><span>◈ SURVIVE</span></div>
           </div></div>}
-          {running && <div className="wr-live-label"><i /> LIVE RUN <span>SECTOR 07</span></div>}
+          {running && <><div className="wr-live-label"><i /> LIVE RUN <span>SECTOR 07</span></div><button className="wr-pause" onClick={() => setPaused(true)} aria-label="Pause game">Ⅱ</button>{power && <div className="wr-power-status">{power === "shield" ? "⬡ SHIELD ACTIVE" : "⌁ STAR MAGNET ACTIVE"}</div>}</>}
+          {running && paused && <div className="wr-overlay wr-pause-overlay"><div className="wr-panel"><div className="wr-panel-top"><span>FLIGHT PAUSED</span><b>Ⅱ</b></div><div className="wr-hero-preview"><VoltBug /></div><h2>TAKE A BREATHER</h2><p>Your run is safe. Ready to return to the skyway?</p><button className="wr-start" onClick={() => setPaused(false)}><span>RESUME RUN</span><b>➜</b></button><button className="wr-restart" onClick={start}>RESTART RUN</button></div></div>}
           {over && <div className="wr-gameover-ribbon">FLIGHT ENDED</div>}
         </div>
 
         <div className="wr-controls"><button aria-label="Move left" onClick={() => move(-1)}>‹</button><div><strong>SWITCH WIRES</strong><small>CHOOSE YOUR PATH</small></div><button aria-label="Move right" onClick={() => move(1)}>›</button></div>
         <div className="wr-help">KEYBOARD <b>← →</b> <span>•</span> WASD <b>A / D</b> <span>•</span> MOBILE <b>SWIPE</b></div>
-        <div className="wr-rules"><div><span className="rule-crow"><NeonBirdSprite kind="raven" /></span><span><b>DODGE</b><small>NEON SKY BIRDS</small></span></div><div><span className="rule-star"><StarSprite /></span><span><b>COLLECT</b><small>ENERGY STARS +5</small></span></div><div><span className="rule-bolt">ϟ</span><span><b>SURVIVE</b><small>BEAT YOUR BEST</small></span></div></div>
+        <div className="wr-rules"><div><span className="rule-crow"><NeonBirdSprite kind="raven" /></span><span><b>DODGE</b><small>NEON SKY BIRDS</small></span></div><div><span className="rule-star"><StarSprite /></span><span><b>COLLECT</b><small>STARS +5 • POWER-UPS</small></span></div><div><span className="rule-bolt">ϟ</span><span><b>SURVIVE</b><small>BEAT YOUR BEST</small></span></div></div>
         <div className="wr-footer"><span>SMART GAMES ORIGINAL</span><span>BUILT FOR THE BRAVE <b>✦</b></span></div>
       </section>
       <style jsx>{`
@@ -244,7 +260,7 @@ export default function WireRunnerPage() {
         .wr-runner{width:92px;height:92px;display:grid;place-items:center}.volt-bug{position:relative;z-index:2;width:100%;height:100%;filter:drop-shadow(0 7px 7px #00142688)}.wr-runner-aura{position:absolute;width:70px;height:70px;border-radius:50%;background:#ffcf4c66;filter:blur(15px);box-shadow:0 0 35px #fff27a}.wr-runner.is-running{animation:runner-bob .16s ease-in-out infinite alternate}.wr-runner.is-running .volt-bug{animation:volt-dash .22s ease-in-out infinite alternate}@keyframes runner-bob{to{transform:translate(-50%,-62%) rotate(4deg)}}@keyframes volt-dash{to{transform:scaleY(.91) scaleX(1.06) rotate(-3deg)}}
         .wr-overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:linear-gradient(180deg,#06172c70,#061326bb);backdrop-filter:blur(3px);padding:16px}.wr-panel{width:min(390px,100%);padding:17px 24px 16px;border:1px solid #b2f5ff6b;border-radius:19px;background:linear-gradient(150deg,#163f5eeF,#0a1c34f5 68%,#101b3bf5);box-shadow:0 18px 55px #0009,inset 0 1px #fff3;text-align:center}.wr-panel-top{display:flex;align-items:center;justify-content:space-between;color:#9eeeff;font-size:8px;letter-spacing:2px;font-weight:1000}.wr-panel-top b{color:#ffe17b;font-size:18px}.wr-hero-preview{position:relative;width:95px;height:85px;margin:2px auto 0;display:grid;place-items:center}.wr-hero-preview .volt-bug{width:88px;height:88px}.wr-orbit{position:absolute;width:92px;height:38px;border:1px solid #6ceaff66;border-radius:50%;transform:rotate(-25deg);box-shadow:0 0 14px #4ce6ff33}.orbit-b{transform:rotate(55deg);width:72px;height:72px;border-color:#ffe28b55}.wr-panel h2{font-size:24px;letter-spacing:1px;margin:0 0 7px;color:#fff;text-shadow:0 0 18px #4bdcff77}.wr-panel p{font-size:10px;line-height:1.65;color:#c1d7e7;margin:0 auto 13px;max-width:300px}.wr-start{display:flex;align-items:center;justify-content:center;gap:25px;width:100%;border:0;border-radius:10px;padding:13px 20px;background:linear-gradient(100deg,#ffe37b,#ffad35);color:#38200a;font-size:11px;font-weight:1000;letter-spacing:2px;box-shadow:0 5px 0 #b76b1b,0 0 25px #ffbd4a55;cursor:pointer}.wr-start b{font-size:18px}.wr-panel-foot{display:flex;justify-content:space-around;margin-top:17px;color:#91b8d2;font-size:7px;font-weight:900;letter-spacing:1px}
         .wr-live-label{position:absolute;top:13px;left:13px;z-index:6;padding:7px 10px;border:1px solid #9bffe766;border-radius:30px;background:#071e31cc;color:#9dffcf;font-size:8px;font-weight:1000;letter-spacing:1.5px}.wr-live-label i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#63ffb5;box-shadow:0 0 8px #63ffb5;margin-right:6px}.wr-live-label span{color:#8bb7d0;margin-left:8px}.wr-gameover-ribbon{position:absolute;z-index:9;top:48px;left:50%;transform:translateX(-50%);padding:7px 17px;border:1px solid #ffb68c66;border-radius:30px;background:#3d1829dd;color:#ffd0a5;font-size:8px;font-weight:1000;letter-spacing:2px}.wr-flash .wr-stage{animation:hit-flash .2s linear 2}@keyframes hit-flash{50%{filter:brightness(1.8) saturate(1.6)}}
-        .wr-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:15px auto 7px}.wr-controls button{width:60px;height:45px;border-radius:11px;border:1px solid #68dfff80;background:linear-gradient(145deg,#185579,#0b2946);color:#e9fbff;font-size:35px;line-height:20px;box-shadow:0 5px 0 #061426,0 0 18px #13cfff22;cursor:pointer}.wr-controls div{min-width:120px}.wr-controls strong{display:block;font-size:9px;letter-spacing:2px;color:#d7f5ff}.wr-controls small{display:block;margin-top:4px;font-size:7px;letter-spacing:1.5px;color:#7ea9c4}
+        .wr-power-token{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;font-size:28px;font-weight:1000;animation:star-turn .7s ease-in-out infinite alternate}.shield-token{color:#9dffed;background:#0bffe522;border:1px solid #8bffed;box-shadow:0 0 20px #35ffe9}.magnet-token{color:#ff91f3;background:#ff49dc22;border:1px solid #ff91f3;box-shadow:0 0 20px #ff49dc}.wr-pause{position:absolute;z-index:7;top:13px;right:13px;width:34px;height:34px;border:1px solid #9eeeff77;border-radius:9px;background:#071e31dd;color:#e7fbff;font-weight:1000;font-size:15px;cursor:pointer}.wr-power-status{position:absolute;z-index:6;top:55px;left:13px;padding:6px 9px;border-radius:20px;background:#061a2ddd;border:1px solid #b3fff077;color:#b8fff0;font-size:7px;font-weight:1000;letter-spacing:1px}.wr-restart{margin-top:12px;border:0;background:transparent;color:#a7c8dd;font-size:8px;font-weight:900;letter-spacing:2px;text-decoration:underline;cursor:pointer}.wr-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:15px auto 7px}.wr-controls button{width:60px;height:45px;border-radius:11px;border:1px solid #68dfff80;background:linear-gradient(145deg,#185579,#0b2946);color:#e9fbff;font-size:35px;line-height:20px;box-shadow:0 5px 0 #061426,0 0 18px #13cfff22;cursor:pointer}.wr-controls div{min-width:120px}.wr-controls strong{display:block;font-size:9px;letter-spacing:2px;color:#d7f5ff}.wr-controls small{display:block;margin-top:4px;font-size:7px;letter-spacing:1.5px;color:#7ea9c4}
         .wr-help{font-size:8px;color:#769bb6;letter-spacing:1.3px}.wr-help b{color:#c9f7ff}.wr-help span{margin:0 7px;color:#37d9ff}
         .wr-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.wr-rules>div{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 6px;border:1px solid #6ddaff20;border-radius:11px;background:linear-gradient(130deg,#102b43,#0a1b30)}.wr-rules>div>span:first-child{width:34px;height:34px;display:grid;place-items:center}.wr-rules .crow-sprite{width:38px}.wr-rules .star-sprite{width:27px}.rule-bolt{font-size:27px;color:#6deaff;text-shadow:0 0 12px #23cfff}.wr-rules b{display:block;text-align:left;color:#e1f7ff;font-size:8px;letter-spacing:1px}.wr-rules small{display:block;text-align:left;color:#7da5bd;font-size:6px;letter-spacing:.8px;margin-top:4px}
         .wr-footer{display:flex;justify-content:space-between;margin-top:19px;padding-top:13px;border-top:1px solid #78dfff1c;color:#638ba7;font-size:7px;font-weight:900;letter-spacing:1.7px}.wr-footer b{color:#ffe17b;margin-left:4px}
