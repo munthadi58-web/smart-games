@@ -101,7 +101,7 @@ export default function WireRunnerPage() {
   }, []);
 
   const move = (d: number) => {
-    if (!running) return;
+    if (!running || paused) return;
     const n = Math.max(0, Math.min(2, laneRef.current + d));
     laneRef.current = n;
     setLane(n);
