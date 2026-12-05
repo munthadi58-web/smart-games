@@ -51,7 +51,7 @@ export default function GamePage(){
  const [equation,setEquation]=useState({a:8,b:7,op:"×",answer:56}); const [answer,setAnswer]=useState("");
  const [numberDifficulty,setNumberDifficulty]=useState<NumberDifficulty|null>(null); const [numberTime,setNumberTime]=useState(60); const [numberFeedback,setNumberFeedback]=useState<"correct"|"wrong"|null>(null);
  const [word,setWord]=useState("PLANET"); const [scramble,setScramble]=useState("TNLEPA");
- const [wordDifficulty,setWordDifficulty]=useState<WordDifficulty|null>(null); const [wordTime,setWordTime]=useState(60); const [wordFeedback,setWordFeedback]=useState<"correct"|"wrong"|null>(null); const wordTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const [wordDifficulty,setWordDifficulty]=useState<WordDifficulty|null>(null); const [wordTime,setWordTime]=useState(60); const [wordFeedback,setWordFeedback]=useState<"correct"|"wrong"|null>(null); const wordTimer=useRef<number|null>(null);
  const [tiles,setTiles]=useState<number[]>([1,2,3,4,5,6,7,8,0]);
  const [reaction,setReaction]=useState<"idle"|"waiting"|"ready"|"done">("idle"); const [reactionMs,setReactionMs]=useState<number|null>(null); const [startedAt,setStartedAt]=useState(0); const reactionTimer=useRef<number|null>(null);
  const game=names[slug];
