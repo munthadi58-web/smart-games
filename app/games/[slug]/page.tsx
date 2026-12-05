@@ -25,7 +25,18 @@ const names: Record<string,{en:string;ar:string;desc:string}> = {
  "puzzle-master":{en:"PUZZLE MASTER",ar:"خبير الألغاز",desc:"Put the tiles in the right order. Tap a tile beside the empty space."},
  "speed-challenge":{en:"SPEED CHALLENGE",ar:"تحدي السرعة",desc:"Wait for green, then react as fast as you can."}
 };
-const words:Record<Lang,Record<WordDifficulty,string[]>> = {\n en:{easy:["MOON","FISH","TREE","BOOK","STAR","BIRD","MILK","HAND","FROG","SHIP"],medium:["PLANET","GARDEN","ORANGE","SILVER","CASTLE","BRIDGE","POCKET","MARKET","STREAM","FRIEND"],hard:["ELEPHANT","MOUNTAIN","NOTEBOOK","TREASURE","BUTTERFLY","COMPUTER","ADVENTURE","HOSPITAL","SUNFLOWER","DANGEROUS"]},\n ar:{easy:["قمر","سمك","شمس","باب","نجم","ورد","نهر","بيت","قلم","بحر"],medium:["مدرسة","حديقة","تفاحة","سيارة","مكتبة","طائرة","حقيبة","نافذة","مدينة","مفتاح"],hard:["فراشة","برتقالة","مستشفى","مغامرة","حاسوب","منطاد","سفينة","ديناصور","معلومات","موسيقى"]}\n};
+const words:Record<Lang,Record<WordDifficulty,string[]>> = {
+ en:{
+  easy:["MOON","FISH","TREE","BOOK","STAR","BIRD","MILK","HAND","FROG","SHIP"],
+  medium:["PLANET","GARDEN","ORANGE","SILVER","CASTLE","BRIDGE","POCKET","MARKET","STREAM","FRIEND"],
+  hard:["ELEPHANT","MOUNTAIN","NOTEBOOK","TREASURE","BUTTERFLY","COMPUTER","ADVENTURE","HOSPITAL","SUNFLOWER","DANGEROUS"]
+ },
+ ar:{
+  easy:["قمر","سمك","شمس","باب","نجم","ورد","نهر","بيت","قلم","بحر"],
+  medium:["مدرسة","حديقة","تفاحة","سيارة","مكتبة","طائرة","حقيبة","نافذة","مدينة","مفتاح"],
+  hard:["فراشة","برتقالة","مستشفى","مغامرة","حاسوب","منطاد","سفينة","ديناصور","معلومات","موسيقى"]
+ }
+};
 const shuffle = <T,>(arr:T[]) => [...arr].sort(()=>Math.random()-.5);
 const memorySymbols=["◆","●","▲","★","♥","☀","♣","✿","☂","♫","✦","⬟"];
 type MemoryPairs=6|9|12;
