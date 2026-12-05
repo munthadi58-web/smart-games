@@ -31,7 +31,7 @@ export default function GamePage(){
  const [equation,setEquation]=useState({a:8,b:7,op:"×",answer:56}); const [answer,setAnswer]=useState("");
  const [word,setWord]=useState("PLANET"); const [scramble,setScramble]=useState("TNLEPA");
  const [tiles,setTiles]=useState<number[]>([1,2,3,4,5,6,7,8,0]);
- const [reaction,setReaction]=useState<"idle"|"waiting"|"ready"|"done">("idle"); const [reactionMs,setReactionMs]=useState<number|null>(null); const [startedAt,setStartedAt]=useState(0); const reactionTimer=useRef<ReturnType<typeof window.setTimeout>|null>(null);
+ const [reaction,setReaction]=useState<"idle"|"waiting"|"ready"|"done">("idle"); const [reactionMs,setReactionMs]=useState<number|null>(null); const [startedAt,setStartedAt]=useState(0); const reactionTimer=useRef<number|null>(null);
  const game=names[slug];
  useEffect(()=>{if(slug==="memory-master")setDeck(shuffle(["◆","●","▲","★","◆","●","▲","★"])); if(slug==="word-master")newWord("en");if(slug==="puzzle-master")setTiles(makeSolvablePuzzle());setBest(Number(localStorage.getItem("sg-best-"+slug)||0));},[slug]);
  useEffect(()=>()=>{if(reactionTimer.current)clearTimeout(reactionTimer.current);},[]);
