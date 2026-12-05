@@ -60,6 +60,8 @@ export default function WireRunnerPage() {
   const scoreRef = useRef(0);
   const nextId = useRef(1);
   const touchX = useRef<number | null>(null);
+  const thingsRef = useRef<Thing[]>([]);
+  const speedRef = useRef(1);
 
   const endGame = useCallback(() => {
     setRunning(false);
@@ -85,8 +87,10 @@ export default function WireRunnerPage() {
     scoreRef.current = 0;
     nextId.current = 1;
     setLane(1);
+    thingsRef.current = [];
     setThings([]);
     setScore(0);
+    speedRef.current = 1;
     setSpeed(1);
     setOver(false);
     setRunning(true);
@@ -98,34 +102,46 @@ export default function WireRunnerPage() {
 
   useEffect(() => {
     if (!running) return;
-    let lastSpawn = 0;
+    let lastFrame = performance.now();
+    let spawnClock = 0;
+    let scoreClock = 0;
     const key = (e: KeyboardEvent) => {
       if (["ArrowLeft", "a", "A"].includes(e.key)) { e.preventDefault(); move(-1); }
       if (["ArrowRight", "d", "D"].includes(e.key)) { e.preventDefault(); move(1); }
     };
     window.addEventListener("keydown", key);
     const timer = window.setInterval(() => {
-      setThings(old => {
-        let next = old.map(x => ({ ...x, y: x.y + 7.5 * speed })).filter(x => x.y < 112);
-        if (next.some(x => x.kind === "crow" && x.lane === laneRef.current && x.y > 77 && x.y < 98)) {
-          window.setTimeout(endGame, 0);
-        }
-        const before = next.length;
-        next = next.filter(x => !(x.kind === "star" && x.lane === laneRef.current && x.y > 77 && x.y < 98));
-        if (next.length < before) { scoreRef.current += 5; setScore(scoreRef.current); }
-        lastSpawn += 1;
-        if (lastSpawn >= 1 && Math.random() < .55 + Math.min(scoreRef.current / 1500, .12)) {
-          next.push({ id: nextId.current++, lane: Math.floor(Math.random() * 3), y: -13, kind: Math.random() < .68 ? "crow" : "star" });
-          lastSpawn = 0;
-        }
-        return next;
-      });
-      scoreRef.current += 1;
-      setScore(scoreRef.current);
-      setSpeed(1 + Math.floor(scoreRef.current / 120) * .12);
-    }, 390);
+      const now = performance.now();
+      const dt = Math.min((now - lastFrame) / 1000, 0.06);
+      lastFrame = now;
+      spawnClock += dt * 1000;
+      scoreClock += dt * 1000;
+      const pace = speedRef.current;
+      let next = thingsRef.current.map(x => ({ ...x, y: x.y + dt * 72 * pace })).filter(x => x.y < 112);
+      if (next.some(x => x.kind === "crow" && x.lane === laneRef.current && x.y > 81 && x.y < 91)) { endGame(); return; }
+      const collected = next.filter(x => x.kind === "star" && x.lane === laneRef.current && x.y > 81 && x.y < 91).length;
+      if (collected) {
+        scoreRef.current += collected * 5;
+        setScore(scoreRef.current);
+        next = next.filter(x => !(x.kind === "star" && x.lane === laneRef.current && x.y > 81 && x.y < 91));
+      }
+      if (spawnClock >= Math.max(520, 1050 / pace)) {
+        next.push({ id: nextId.current++, lane: Math.floor(Math.random() * 3), y: -12, kind: Math.random() < .72 ? "crow" : "star" });
+        spawnClock = 0;
+      }
+      if (scoreClock >= 1000) {
+        scoreRef.current += Math.floor(scoreClock / 1000);
+        setScore(scoreRef.current);
+        scoreClock %= 1000;
+        const nextSpeed = Math.min(2.4, 1 + Math.floor(scoreRef.current / 18) * .055);
+        speedRef.current = nextSpeed;
+        setSpeed(nextSpeed);
+      }
+      thingsRef.current = next;
+      setThings(next);
+    }, 32);
     return () => { window.removeEventListener("keydown", key); window.clearInterval(timer); };
-  }, [running, speed, endGame]);
+  }, [running, endGame]);
 
   return (
     <main className={"wr-page" + (flash ? " wr-flash" : "")}>
@@ -198,12 +214,12 @@ export default function WireRunnerPage() {
         .wr-mountain{position:absolute;left:-10%;width:120%;bottom:78px;clip-path:polygon(0 100%,0 66%,9% 51%,17% 73%,29% 28%,41% 67%,53% 17%,64% 69%,76% 34%,89% 71%,100% 43%,100% 100%)}.wr-mountain-back{height:190px;background:linear-gradient(160deg,#6685a9,#294b75 65%,#193b62);opacity:.8}.wr-mountain-front{height:130px;bottom:56px;background:linear-gradient(160deg,#385b7b,#173451 70%);clip-path:polygon(0 100%,0 62%,13% 42%,25% 76%,40% 32%,54% 78%,68% 27%,81% 70%,92% 40%,100% 61%,100% 100%);opacity:.92}
         .wr-city{position:absolute;bottom:52px;left:0;right:0;height:150px;display:flex;align-items:end;justify-content:space-around;opacity:.78}.wr-city i{position:relative;display:block;width:5.5%;max-width:34px;background:linear-gradient(90deg,#102947,#244969 50%,#10233f);border:1px solid #83d9ef26;border-bottom:0;box-shadow:inset 4px 0 #b6efff0a}.wr-city i b{display:inline-block;width:4px;height:5px;margin:8px 3px 0;background:#a9efff8c;box-shadow:0 0 5px #b6f7ff}
         .wr-ground{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(180deg,#0c2947,#07162a);border-top:1px solid #6feaff50;color:#7ba9c6;font-size:7px;letter-spacing:2px;font-weight:900}
-        .wr-wire{position:absolute;top:0;bottom:0;width:5px;background:linear-gradient(90deg,#1d91b7,#d8ffff 42%,#fff 55%,#31c5ff);box-shadow:0 0 6px #b5f7ff,0 0 18px #20cfff,0 0 36px #00caff77;z-index:2}.wr-wire:before{content:"";position:absolute;inset:0 -8px;background:linear-gradient(180deg,transparent,#c5ffff77,transparent);filter:blur(7px)}.wr-wire i{position:absolute;inset:0 -2px;background:repeating-linear-gradient(180deg,transparent 0 22px,#fff 23px 25px,transparent 26px 44px);opacity:.7;animation:wire-flow 1.3s linear infinite}.wr-wire b{position:absolute;top:0;bottom:0;left:50%;width:1px;background:#fff;opacity:.9}
+        .wr-wire{position:absolute;top:0;bottom:0;width:5px;background:linear-gradient(90deg,#1d91b7,#d8ffff 42%,#fff 55%,#31c5ff);box-shadow:0 0 6px #b5f7ff,0 0 18px #20cfff,0 0 36px #00caff77;z-index:2}.wr-wire:before{content:"";position:absolute;inset:0 -8px;background:linear-gradient(180deg,transparent,#c5ffff77,transparent);filter:blur(7px)}.wr-wire i{position:absolute;inset:0 -2px;background:repeating-linear-gradient(180deg,transparent 0 22px,#fff 23px 25px,transparent 26px 44px);opacity:.7;animation:wire-flow .48s linear infinite}.wr-wire b{position:absolute;top:0;bottom:0;left:50%;width:1px;background:#fff;opacity:.9}
         .wire-0{left:16.5%}.wire-1{left:50%}.wire-2{left:83.5%}@keyframes wire-flow{to{background-position:0 44px}}
         .wr-wire-cross{position:absolute;left:7%;right:7%;height:1px;background:linear-gradient(90deg,transparent,#a9eaff77,transparent);z-index:1}.wr-cross-a{top:30%}.wr-cross-b{top:63%}
-        .wr-speed-lines{position:absolute;inset:0;overflow:hidden;pointer-events:none}.wr-speed-lines i{position:absolute;width:1px;height:70px;background:linear-gradient(transparent,#d7ffff66,transparent);animation:fall 1.8s linear infinite}.wr-speed-lines i:nth-child(1){left:8%;animation-delay:-.2s}.wr-speed-lines i:nth-child(2){left:29%;animation-delay:-1.1s}.wr-speed-lines i:nth-child(3){left:42%;animation-delay:-.7s}.wr-speed-lines i:nth-child(4){left:63%;animation-delay:-1.4s}.wr-speed-lines i:nth-child(5){left:91%;animation-delay:-.4s}.wr-speed-lines i:nth-child(6){left:74%;animation-delay:-1.7s}.wr-speed-lines i:nth-child(7){left:21%;animation-delay:-.9s}.wr-speed-lines i:nth-child(8){left:56%;animation-delay:-.5s}@keyframes fall{from{transform:translateY(-90px)}to{transform:translateY(540px)}}
-        .wr-thing,.wr-runner{position:absolute;transform:translate(-50%,-50%);z-index:4;transition:left .13s cubic-bezier(.2,.8,.2,1)}.wr-thing{width:56px;height:56px;display:grid;place-items:center}.crow-sprite{width:58px;filter:drop-shadow(0 5px 5px #08152b99);animation:crow-flap .26s ease-in-out infinite alternate}.star-sprite{width:39px;filter:drop-shadow(0 0 11px #ffe57c);animation:star-turn 1.2s ease-in-out infinite alternate}@keyframes crow-flap{to{transform:translateY(-5px) rotate(-5deg)}}@keyframes star-turn{to{transform:scale(1.15) rotate(12deg)}}
-        .wr-runner{width:92px;height:92px;display:grid;place-items:center}.volt-bug{position:relative;z-index:2;width:100%;height:100%;filter:drop-shadow(0 7px 7px #00142688)}.wr-runner-aura{position:absolute;width:70px;height:70px;border-radius:50%;background:#ffcf4c66;filter:blur(15px);box-shadow:0 0 35px #fff27a}.wr-runner.is-running{animation:runner-bob .3s ease-in-out infinite alternate}@keyframes runner-bob{to{transform:translate(-50%,-56%) rotate(2deg)}}
+        .wr-speed-lines{position:absolute;inset:0;overflow:hidden;pointer-events:none}.wr-speed-lines i{position:absolute;width:1px;height:92px;background:linear-gradient(transparent,#d7ffff66,transparent);animation:fall .72s linear infinite}.wr-speed-lines i:nth-child(1){left:8%;animation-delay:-.2s}.wr-speed-lines i:nth-child(2){left:29%;animation-delay:-1.1s}.wr-speed-lines i:nth-child(3){left:42%;animation-delay:-.7s}.wr-speed-lines i:nth-child(4){left:63%;animation-delay:-1.4s}.wr-speed-lines i:nth-child(5){left:91%;animation-delay:-.4s}.wr-speed-lines i:nth-child(6){left:74%;animation-delay:-1.7s}.wr-speed-lines i:nth-child(7){left:21%;animation-delay:-.9s}.wr-speed-lines i:nth-child(8){left:56%;animation-delay:-.5s}@keyframes fall{from{transform:translateY(-110px)}to{transform:translateY(560px)}}
+        .wr-thing,.wr-runner{position:absolute;transform:translate(-50%,-50%);z-index:4;transition:left .09s cubic-bezier(.18,.85,.25,1)}.wr-thing{width:56px;height:56px;display:grid;place-items:center}.crow-sprite{width:58px;filter:drop-shadow(0 5px 5px #08152b99);animation:crow-flap .26s ease-in-out infinite alternate}.star-sprite{width:39px;filter:drop-shadow(0 0 11px #ffe57c);animation:star-turn 1.2s ease-in-out infinite alternate}@keyframes crow-flap{to{transform:translateY(-5px) rotate(-5deg)}}@keyframes star-turn{to{transform:scale(1.15) rotate(12deg)}}
+        .wr-runner{width:92px;height:92px;display:grid;place-items:center}.volt-bug{position:relative;z-index:2;width:100%;height:100%;filter:drop-shadow(0 7px 7px #00142688)}.wr-runner-aura{position:absolute;width:70px;height:70px;border-radius:50%;background:#ffcf4c66;filter:blur(15px);box-shadow:0 0 35px #fff27a}.wr-runner.is-running{animation:runner-bob .16s ease-in-out infinite alternate}.wr-runner.is-running .volt-bug{animation:volt-dash .22s ease-in-out infinite alternate}@keyframes runner-bob{to{transform:translate(-50%,-62%) rotate(4deg)}}@keyframes volt-dash{to{transform:scaleY(.91) scaleX(1.06) rotate(-3deg)}}
         .wr-overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:linear-gradient(180deg,#06172c70,#061326bb);backdrop-filter:blur(3px);padding:16px}.wr-panel{width:min(390px,100%);padding:17px 24px 16px;border:1px solid #b2f5ff6b;border-radius:19px;background:linear-gradient(150deg,#163f5eeF,#0a1c34f5 68%,#101b3bf5);box-shadow:0 18px 55px #0009,inset 0 1px #fff3;text-align:center}.wr-panel-top{display:flex;align-items:center;justify-content:space-between;color:#9eeeff;font-size:8px;letter-spacing:2px;font-weight:1000}.wr-panel-top b{color:#ffe17b;font-size:18px}.wr-hero-preview{position:relative;width:95px;height:85px;margin:2px auto 0;display:grid;place-items:center}.wr-hero-preview .volt-bug{width:88px;height:88px}.wr-orbit{position:absolute;width:92px;height:38px;border:1px solid #6ceaff66;border-radius:50%;transform:rotate(-25deg);box-shadow:0 0 14px #4ce6ff33}.orbit-b{transform:rotate(55deg);width:72px;height:72px;border-color:#ffe28b55}.wr-panel h2{font-size:24px;letter-spacing:1px;margin:0 0 7px;color:#fff;text-shadow:0 0 18px #4bdcff77}.wr-panel p{font-size:10px;line-height:1.65;color:#c1d7e7;margin:0 auto 13px;max-width:300px}.wr-start{display:flex;align-items:center;justify-content:center;gap:25px;width:100%;border:0;border-radius:10px;padding:13px 20px;background:linear-gradient(100deg,#ffe37b,#ffad35);color:#38200a;font-size:11px;font-weight:1000;letter-spacing:2px;box-shadow:0 5px 0 #b76b1b,0 0 25px #ffbd4a55;cursor:pointer}.wr-start b{font-size:18px}.wr-panel-foot{display:flex;justify-content:space-around;margin-top:17px;color:#91b8d2;font-size:7px;font-weight:900;letter-spacing:1px}
         .wr-live-label{position:absolute;top:13px;left:13px;z-index:6;padding:7px 10px;border:1px solid #9bffe766;border-radius:30px;background:#071e31cc;color:#9dffcf;font-size:8px;font-weight:1000;letter-spacing:1.5px}.wr-live-label i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#63ffb5;box-shadow:0 0 8px #63ffb5;margin-right:6px}.wr-live-label span{color:#8bb7d0;margin-left:8px}.wr-gameover-ribbon{position:absolute;z-index:9;top:48px;left:50%;transform:translateX(-50%);padding:7px 17px;border:1px solid #ffb68c66;border-radius:30px;background:#3d1829dd;color:#ffd0a5;font-size:8px;font-weight:1000;letter-spacing:2px}.wr-flash .wr-stage{animation:hit-flash .2s linear 2}@keyframes hit-flash{50%{filter:brightness(1.8) saturate(1.6)}}
         .wr-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:15px auto 7px}.wr-controls button{width:60px;height:45px;border-radius:11px;border:1px solid #68dfff80;background:linear-gradient(145deg,#185579,#0b2946);color:#e9fbff;font-size:35px;line-height:20px;box-shadow:0 5px 0 #061426,0 0 18px #13cfff22;cursor:pointer}.wr-controls div{min-width:120px}.wr-controls strong{display:block;font-size:9px;letter-spacing:2px;color:#d7f5ff}.wr-controls small{display:block;margin-top:4px;font-size:7px;letter-spacing:1.5px;color:#7ea9c4}
