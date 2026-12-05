@@ -20,7 +20,7 @@ const quiz = [
  {q:"How many minutes are in two hours?",a:["100","110","120","140"],correct:2}
 ];
 const words = ["PLANET","GARDEN","PUZZLE","ORANGE","BRIGHT","SILVER","STREAM","CASTLE"];
-const shuffle = <T,>(arr:T[]) => [...arr].sort(()=>Math.random()-.5);
+const shuffle = <T,>(arr:T[]) => [...arr].sort(()=>Math.random()-.5);\nfunction makeSolvablePuzzle(){let board=[1,2,3,4,5,6,7,8,0];let prev=-1;for(let step=0;step<70;step++){const z=board.indexOf(0);const opts=[z-3,z+3,...(z%3>0?[z-1]:[]),...(z%3<2?[z+1]:[])].filter(i=>i>=0&&i<9&&Math.abs(Math.floor(i/3)-Math.floor(z/3))+Math.abs(i%3-z%3)===1&&i!==prev);const pick=opts[Math.floor(Math.random()*opts.length)];[board[z],board[pick]]=[board[pick],board[z]];prev=z;}return board;}
 export default function GamePage(){
  const params=useParams<{slug:string}>(); const router=useRouter(); const slug=params.slug;
  const [lang,setLang]=useState<Lang>("en"); const ar=lang==="ar";
@@ -36,7 +36,7 @@ export default function GamePage(){
  useEffect(()=>{if(finished){const previous=Number(localStorage.getItem("sg-best-"+slug)||0);const next=Math.max(previous,score);localStorage.setItem("sg-best-"+slug,String(next));setBest(next);}},[finished,score,slug]);
  function newWord(){const w=words[Math.floor(Math.random()*words.length)];setWord(w);setScramble(shuffle(w.split("")).join(""));setAnswer("");}
  function newEquation(){const a=2+Math.floor(Math.random()*12),b=2+Math.floor(Math.random()*12);setEquation({a,b,op:"×",answer:a*b});setAnswer("");}
- function reset(){setScore(0);setRound(0);setFinished(false);setQuizIndex(0);setQuizAnswers([]);setFlipped([]);setMatched([]);setReaction("idle");setReactionMs(null);if(slug==="memory-master")setDeck(shuffle(["◆","●","▲","★","◆","●","▲","★"]));if(slug==="number-challenge")newEquation();if(slug==="word-master")newWord();if(slug==="puzzle-master")setTiles(shuffle([1,2,3,4,5,6,7,8,0]));}
+ function reset(){setScore(0);setRound(0);setFinished(false);setQuizIndex(0);setQuizAnswers([]);setFlipped([]);setMatched([]);setReaction("idle");setReactionMs(null);if(slug==="memory-master")setDeck(shuffle(["◆","●","▲","★","◆","●","▲","★"]));if(slug==="number-challenge")newEquation();if(slug==="word-master")newWord();if(slug==="puzzle-master")setTiles(makeSolvablePuzzle());}
  function chooseQuiz(n:number){const correct=n===quiz[quizIndex].correct;const next=quizAnswers.length+1;setQuizAnswers(v=>[...v,n]);setScore(v=>v+(correct?20:0));if(next>=quiz.length)setFinished(true);else setQuizIndex(v=>v+1);}
  function flipCard(i:number){if(flipped.length===2||flipped.includes(i)||matched.includes(i))return;const next=[...flipped,i];setFlipped(next);if(next.length===2){if(deck[next[0]]===deck[next[1]]){setTimeout(()=>{setMatched(v=>[...v,...next]);setFlipped([]);setScore(v=>v+25);if(matched.length+2===deck.length)setFinished(true);},450);}else setTimeout(()=>setFlipped([]),750);}}
  function submitNumber(e:React.FormEvent){e.preventDefault();if(Number(answer)===equation.answer){setScore(v=>v+10);setRound(v=>v+1);newEquation();}else setAnswer("");}
