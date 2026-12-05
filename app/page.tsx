@@ -24,9 +24,10 @@ const starterGames: Game[] = [
   {id:"number-challenge",slug:"number-challenge",title_en:"NUMBER CHALLENGE",title_ar:"تحدي الأرقام",description_en:"Think fast. Solve smarter.",description_ar:"فكّر بسرعة وحل المسائل بذكاء.",status:"live"},
   {id:"word-master",slug:"word-master",title_en:"WORD MASTER",title_ar:"خبير الكلمات",description_en:"Find the words hidden in every puzzle.",description_ar:"اكتشف الكلمات المخفية في الألغاز.",status:"live"},
   {id:"puzzle-master",slug:"puzzle-master",title_en:"PUZZLE MASTER",title_ar:"خبير الألغاز",description_en:"Piece together the perfect solution.",description_ar:"ركّب القطع للوصول إلى الحل.",status:"live"},
-  {id:"speed-challenge",slug:"speed-challenge",title_en:"SPEED CHALLENGE",title_ar:"تحدي السرعة",description_en:"How quick are your reactions?",description_ar:"اختبر سرعة ردّة فعلك.",status:"live"}
+  {id:"speed-challenge",slug:"speed-challenge",title_en:"SPEED CHALLENGE",title_ar:"تحدي السرعة",description_en:"How quick are your reactions?",description_ar:"اختبر سرعة ردّة فعلك.",status:"live"},
+  {id:"wire-runner",slug:"wire-runner",title_en:"WIRE RUNNER",title_ar:"عدّاء الأسلاك",description_en:"Dash across live wires, dodge crows and collect stars.",description_ar:"اركض فوق الأسلاك، تفادَ الغربان واجمع النجوم.",status:"live"}
 ];
-const icons: Record<string,string> = {"smart-quiz":"✦","memory-master":"▦","number-challenge":"＋","word-master":"Aa","puzzle-master":"◇","speed-challenge":"ϟ"};
+const icons: Record<string,string> = {"smart-quiz":"✦","memory-master":"▦","number-challenge":"＋","word-master":"Aa","puzzle-master":"◇","speed-challenge":"ϟ","wire-runner":"⚡"};
 export default function Home() {
  const [lang,setLang]=useState<Language>("en");
  const [catalog,setCatalog]=useState<Game[]>(starterGames);
