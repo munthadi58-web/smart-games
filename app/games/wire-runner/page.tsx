@@ -113,7 +113,7 @@ export default function WireRunnerPage() {
         const aura = new THREE.PointLight("#00dfff", 4, 5); aura.position.y = 1.4; g.add(aura);
         return g;
       };
-      const player = makeRunner(); player.position.set(0, 0, 5); scene.add(player);
+      const player = makeRunner(); player.position.set(0, 0, 5); player.userData.targetX = 0; scene.add(player);
       const pickups: Pickup[] = [];
       const addPickup = (lane: number, kind: "coin" | "gem" | "hazard") => {
         const group = new THREE.Group();
@@ -161,7 +161,7 @@ export default function WireRunnerPage() {
             }
             if (p.mesh.position.z > 18) { scene.remove(p.mesh); pickups.splice(i, 1); }
           }
-          if (Math.floor(state.frame * 10) % 8 === 0) { state.score += 1; setScore(state.score); }
+          const nextScore = Math.floor(state.score + delta * 10); if (nextScore !== state.score) { state.score = nextScore; setScore(nextScore); }
         }
         renderer.render(scene, camera);
       };
